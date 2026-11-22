@@ -124,7 +124,7 @@ content:
         list: true
 
   - name: olcekler
-    label: Ölçekler (çevrim içi doldurulabilir)
+    label: Ölçekler
     type: file
     path: src/data/olcekler.json
     list: true
