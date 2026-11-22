@@ -2,6 +2,7 @@
 baslik: Çocuklarda tinnitus ve ses hassasiyeti
 ozet: Çocuklar çınlamayı nasıl ifade eder, aileler nelere dikkat etmeli, ne zaman başvurmalı?
 sira: 4
+grup: Durumlar
 guncelleme: 2026-11-20
 denetlendi: false
 kaynaklar:

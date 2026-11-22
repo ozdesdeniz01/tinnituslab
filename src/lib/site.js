@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import hamSite from '../data/site.json';
+import hamOlcekler from '../data/olcekler.json';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -14,6 +15,11 @@ const varsayilan = {
   ad: 'TinnitusLab',
   aciklama: '',
   tema: 'mor',
+  anaSayfa: {
+    baslik: 'Kulak çınlamasını anlamak, onunla baş etmenin ilk adımıdır.',
+    giris:
+      'Kulak çınlaması (tinnitus), ses hassasiyeti (hiperakuzi) ve mizofoni alanındaki güncel bilimsel bilgiyi, uluslararası kılavuzlar ve hakemli yayınlar ışığında herkesin yararlanabileceği biçimde sunuyoruz.',
+  },
   uzman: { ad: '', unvan: '', foto: '', fotoAciklama: '', kisaOzgecmis: '', ozgecmis: '', scholar: '' },
   iletisim: { telefon: '', eposta: '', adres: '', calismaSaatleri: '' },
   formAnahtari: '',
@@ -30,15 +36,33 @@ export const site = birlestir(varsayilan, hamSite ?? {});
 
 /** Dosya adından adres parçası üretir; Türkçe harfleri ve boşlukları düzeltir. */
 const harf = { ı: 'i', İ: 'i', ş: 's', Ş: 's', ğ: 'g', Ğ: 'g', ü: 'u', Ü: 'u', ö: 'o', Ö: 'o', ç: 'c', Ç: 'c', â: 'a', î: 'i', û: 'u' };
-export const slugOf = (file) =>
-  file
-    .split('/')
-    .pop()
-    .replace(/\.md$/, '')
+export const slugMetin = (metin) =>
+  String(metin ?? '')
     .replace(/[ıİşŞğĞüÜöÖçÇâîû]/g, (h) => harf[h])
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'yazi';
+    .replace(/^-+|-+$/g, '');
+export const slugOf = (file) => slugMetin(file.split('/').pop().replace(/\.md$/, '')) || 'yazi';
+
+/**
+ * Çevrim içi doldurulabilen ölçekler. Yalnızca "yayında" işaretli, maddesi ve
+ * en az iki yanıt seçeneği olan ölçekler sayfa olarak üretilir.
+ */
+export const olcekler = () =>
+  (Array.isArray(hamOlcekler) ? hamOlcekler : [])
+    .filter((o) => o && o.yayinda === true && o.baslik)
+    .map((o) => ({
+      ...o,
+      slug: slugMetin(o.kisaAd || o.baslik) || 'olcek',
+      secenekler: (Array.isArray(o.secenekler) ? o.secenekler : [])
+        .filter((s) => s && s.etiket)
+        .map((s) => ({ etiket: String(s.etiket), puan: Number(s.puan) || 0 })),
+      maddeler: (Array.isArray(o.maddeler) ? o.maddeler : [])
+        .map((m) => (typeof m === 'string' ? m : m?.metin))
+        .filter(Boolean),
+      araliklar: (Array.isArray(o.araliklar) ? o.araliklar : []).filter((a) => a && a.etiket),
+    }))
+    .filter((o) => o.maddeler.length > 0 && o.secenekler.length >= 2);
 
 const gecerliTarih = (d) => {
   if (!d) return null;
@@ -78,6 +102,7 @@ export const bilgiYazilari = () =>
         slug,
         baslik: f.baslik || slug,
         ozet: f.ozet || '',
+        grup: f.grup === 'Günlük yaşam' ? 'Günlük yaşam' : 'Durumlar',
         kaynaklar: Array.isArray(f.kaynaklar) ? f.kaynaklar.filter(Boolean) : [],
         Content: m.Content,
       };

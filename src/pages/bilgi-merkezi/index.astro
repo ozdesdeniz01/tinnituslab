@@ -2,6 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import { u, bilgiYazilari } from '../../lib/site.js';
 const bilgi = bilgiYazilari();
+const gruplar = [
+  { ad: 'Durumlar', aciklama: 'Belirtiler, nedenler, değerlendirme süreci ve güncel yaklaşımlar.' },
+  { ad: 'Günlük yaşam', aciklama: 'Çınlama ve ses hassasiyetiyle gündelik yaşamda baş etmeye yönelik bilgiler.' },
+]
+  .map((g) => ({ ...g, yazilar: bilgi.filter((b) => b.grup === g.ad) }))
+  .filter((g) => g.yazilar.length > 0);
 ---
 
 <Base baslik="Bilgi Merkezi" aciklama="Tinnitus, hiperakuzi ve mizofoninin nedenleri, değerlendirme süreci ve güncel yaklaşımlar; uluslararası kılavuzlara ve hakemli yayınlara dayalı içerikler.">
@@ -16,22 +22,33 @@ const bilgi = bilgiYazilari();
   </div>
   <section class="section">
     <div class="wrap">
-      <div class="tiles">
-        {
-          bilgi.map((b) => (
-            <a class="tile" href={u(`/bilgi-merkezi/${b.slug}/`)}>
-              <div>
-                <h2 style="font-size:1.4rem;margin-bottom:.3em">{b.baslik}</h2>
-                <p>{b.ozet}</p>
-              </div>
-              <span class="more">Devamını okuyun</span>
-            </a>
-          ))
-        }
-      </div>
+      {
+        gruplar.map((g, i) => (
+          <div class="group" style={i > 0 ? 'margin-top:4rem' : undefined}>
+            <div class="section-head" style="margin-bottom:1.5rem">
+              <h2>{g.ad}</h2>
+              <p>{g.aciklama}</p>
+            </div>
+            <div class="tiles plain">
+              {g.yazilar.map((b) => (
+                <a class="tile" href={u(`/bilgi-merkezi/${b.slug}/`)}>
+                  <div>
+                    <h3>{b.baslik}</h3>
+                    <p>{b.ozet}</p>
+                  </div>
+                  <span class="more">Devamını okuyun</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))
+      }
 
-      <h2 style="margin-top:4rem">Rehberler</h2>
+      <div class="section-head" style="margin:4rem 0 1.5rem">
+        <h2>Rehberler ve araçlar</h2>
+      </div>
       <div class="guides">
+        <a class="guide" href={u('/on-degerlendirme/')}><strong>Belirti ön değerlendirmesi</strong>Belirtilerinizin hangi durumla örtüştüğünü gösteren kısa form</a>
         <a class="guide" href={u('/sss/')}><strong>Sık sorulan sorular</strong>Çınlama ve ses toleransına ilişkin temel soruların yanıtları</a>
         <a class="guide" href={u('/kime-basvurmali/')}><strong>Kime başvurmalı?</strong>Belirtilere göre başvurulacak uzmanlık alanları</a>
         <a class="guide" href={u('/sozluk/')}><strong>Terimler sözlüğü</strong>Odyoloji ve kulak burun boğaz terimlerinin açıklamaları</a>

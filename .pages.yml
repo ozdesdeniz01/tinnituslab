@@ -93,6 +93,12 @@ content:
         description: Kartlarda ve sosyal medya paylaşımlarında görünen bir iki cümlelik açıklama.
         type: text
         required: true
+      - name: grup
+        label: Grup
+        description: Yazının Bilgi Merkezi'nde hangi başlık altında listeleneceğini belirler.
+        type: select
+        options:
+          values: [Durumlar, Günlük yaşam]
       - name: sira
         label: Sıra numarası
         description: Küçük numaralı yazı listede önce görünür.
@@ -116,6 +122,63 @@ content:
         description: Her kaynağı ayrı satır olarak ekleyin.
         type: string
         list: true
+
+  - name: olcekler
+    label: Ölçekler (çevrim içi doldurulabilir)
+    type: file
+    path: src/data/olcekler.json
+    list: true
+    fields:
+      - name: baslik
+        label: Ölçeğin adı
+        type: string
+        required: true
+      - name: kisaAd
+        label: Kısa ad
+        description: Sayfa adresinde kullanılır (örneğin THI).
+        type: string
+      - name: aciklama
+        label: Açıklama
+        description: Ölçeğin neyi ölçtüğünü anlatan bir iki cümle.
+        type: text
+      - name: yonerge
+        label: Yönerge
+        description: Soruların üstünde görünen, nasıl yanıtlanacağını anlatan metin.
+        type: text
+      - name: maddeler
+        label: Maddeler
+        description: Her maddeyi geçerlik çalışmasındaki özgün ifadesiyle, ayrı satır olarak ekleyin.
+        type: text
+        list: true
+      - name: secenekler
+        label: Yanıt seçenekleri
+        description: Tüm maddeler için ortak seçenekler ve her birinin puanı.
+        type: object
+        list: true
+        fields:
+          - { name: etiket, label: Seçenek, type: string }
+          - { name: puan, label: Puan, type: number }
+      - name: araliklar
+        label: Puan aralıkları ve yorumları
+        type: object
+        list: true
+        fields:
+          - { name: enAz, label: En az puan, type: number }
+          - { name: enCok, label: En çok puan, type: number }
+          - { name: etiket, label: Düzey, type: string }
+          - { name: aciklama, label: Açıklama, type: text }
+      - name: kaynak
+        label: Kaynak
+        description: Özgün ölçeğin ve Türkçe geçerlik çalışmasının künyesi.
+        type: text
+      - name: izin
+        label: Kullanım izni notu
+        description: Ölçeğin yayımlanması için alınan iznin kısa açıklaması.
+        type: text
+      - name: yayinda
+        label: Yayında
+        description: İşaretlenmeden ölçek sitede görünmez. Kullanım izni alındıktan sonra işaretleyin.
+        type: boolean
 
   - name: yayinlar
     label: Akademik çalışmalar
@@ -160,6 +223,12 @@ content:
         label: Site açıklaması
         description: Alt bilgide ve arama motoru sonuçlarında görünür.
         type: text
+      - name: anaSayfa
+        label: Ana sayfa açılış metni
+        type: object
+        fields:
+          - { name: baslik, label: Büyük başlık, type: string }
+          - { name: giris, label: Giriş paragrafı, type: text }
       - name: tema
         label: Renk teması
         type: select

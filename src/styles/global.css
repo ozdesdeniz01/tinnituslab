@@ -200,7 +200,7 @@ svg {
   cursor: pointer;
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 1100px) {
   .menu-btn {
     display: block;
   }
@@ -531,16 +531,16 @@ svg {
   color: var(--primary-dark);
   margin-top: 1.5rem;
 }
-.tile:first-child {
+.tiles:not(.plain) .tile:first-child {
   background: var(--primary);
   border-color: var(--primary);
   color: rgb(255 255 255 / 0.88);
 }
-.tile:first-child h3,
-.tile:first-child .more {
+.tiles:not(.plain) .tile:first-child h3,
+.tiles:not(.plain) .tile:first-child .more {
   color: #fff;
 }
-.tile:first-child:hover {
+.tiles:not(.plain) .tile:first-child:hover {
   background: var(--primary-dark);
 }
 @media (max-width: 640px) {
@@ -1263,5 +1263,258 @@ svg {
   .post-link .thumb {
     width: 100%;
     height: 10rem;
+  }
+}
+
+/* ---------- Ön değerlendirme çağrısı ---------- */
+.assess {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  background: var(--soft);
+  border-radius: var(--r-lg);
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  margin-bottom: 1.5rem;
+}
+.assess > div {
+  flex: 1 1 26rem;
+}
+.assess h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  margin-bottom: 0.4em;
+}
+.assess p {
+  margin: 0;
+  max-width: 40rem;
+}
+
+/* ---------- Form (ön değerlendirme ve ölçekler) ---------- */
+.quiz-note {
+  max-width: 48rem;
+  padding: 1.25rem 1.5rem;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  margin-bottom: 2.5rem;
+}
+.quiz-note p {
+  margin: 0;
+}
+.quiz-note p + p {
+  margin-top: 0.6rem;
+}
+.quiz {
+  max-width: 48rem;
+}
+.quiz-part {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  margin: 0 0 1.5rem;
+  min-width: 0;
+}
+.quiz-part legend {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 560;
+  color: var(--ink);
+  padding: 0 0.6rem;
+  margin-left: -0.6rem;
+}
+.quiz-help {
+  color: var(--muted);
+  margin: 0 0 1rem;
+}
+.q {
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--line);
+}
+.quiz-part .q:first-of-type {
+  border-top: 0;
+  padding-top: 0.25rem;
+}
+.q[hidden] {
+  display: none;
+}
+.q:last-child {
+  padding-bottom: 0;
+}
+.q-text {
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 0.75rem;
+}
+.q.eksik .q-text {
+  color: #a3341f;
+}
+.q.eksik .q-text::after {
+  content: ' (yanıtlanmadı)';
+  font-weight: 400;
+}
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.opts label {
+  position: relative;
+  cursor: pointer;
+}
+.opts input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.opts span {
+  display: block;
+  padding: 0.6rem 1.1rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 0.97rem;
+}
+.opts label:hover span {
+  border-color: var(--primary);
+}
+.opts input:checked + span {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.opts input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.checks {
+  display: grid;
+  gap: 0.5rem;
+}
+.check-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.check-row:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.check-row input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.25rem;
+  flex: none;
+  accent-color: var(--primary);
+}
+.quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.quiz-error {
+  color: #a3341f;
+  font-weight: 600;
+  margin: 0;
+}
+.result {
+  max-width: 48rem;
+  margin-top: 3rem;
+  scroll-margin-top: 5.5rem;
+}
+.result:focus {
+  outline: none;
+}
+.result-card {
+  border: 1px solid var(--line);
+  border-left-width: 5px;
+  border-radius: var(--r-sm);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  background: var(--paper);
+}
+.result-card h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.5em;
+}
+.result-card p:last-child,
+.result-card ul:last-child {
+  margin-bottom: 0;
+}
+.result-card ul {
+  padding-left: 1.2rem;
+}
+.result-card a {
+  font-weight: 600;
+}
+.result-card.uyumlu {
+  border-left-color: var(--primary);
+}
+.result-card.bilgi {
+  border-left-color: var(--line);
+  background: var(--mist);
+}
+.result-card.acil {
+  border-color: #e7b8ae;
+  border-left-color: #b3402a;
+  background: #fdf1ee;
+}
+.result-card.acil h3 {
+  color: #8f2f1d;
+}
+.result-next {
+  margin-top: 2rem;
+}
+.result-next h3 {
+  font-size: 1.2rem;
+}
+.result-next ul {
+  padding-left: 1.2rem;
+  margin: 0;
+}
+.result-next li {
+  margin-bottom: 0.4em;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .quiz-actions,
+  .share,
+  .skip,
+  .refs,
+  .page-head p,
+  main .prose {
+    display: none !important;
+  }
+  .page-head {
+    padding: 0 0 1rem;
+    background: none;
+    border: 0;
+  }
+  .section {
+    padding: 0;
+  }
+  .quiz-part,
+  .result-card {
+    break-inside: avoid;
+  }
+  .opts span {
+    border-color: #999;
+  }
+  .opts input:checked + span {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

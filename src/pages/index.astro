@@ -25,14 +25,11 @@ const halkalar = [60, 100, 140, 180, 220];
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>Kulak çınlamasını anlamak, onunla baş etmenin ilk adımıdır.</h1>
-        <p class="lead">
-          Kulak çınlaması (tinnitus), ses hassasiyeti (hiperakuzi) ve mizofoni alanındaki güncel bilimsel bilgiyi,
-          uluslararası kılavuzlar ve hakemli yayınlar ışığında herkesin yararlanabileceği biçimde sunuyoruz.
-        </p>
+        <h1>{site.anaSayfa.baslik}</h1>
+        <p class="lead">{site.anaSayfa.giris}</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href={u('/bilgi-merkezi/')}>Bilgi Merkezi'ni inceleyin</a>
-          <a class="btn btn-ghost" href={u('/ortam-sesi/')}>Ortam sesini deneyin</a>
+          <a class="btn btn-primary" href={u('/on-degerlendirme/')}>Belirtilerinizi değerlendirin</a>
+          <a class="btn btn-ghost" href={u('/bilgi-merkezi/')}>Bilgi Merkezi'ni inceleyin</a>
         </div>
       </div>
       <svg class="hero-art" viewBox="0 0 480 480" aria-hidden="true">
@@ -128,6 +125,17 @@ const halkalar = [60, 100, 140, 180, 220];
 
   <section class="section">
     <div class="wrap">
+      <div class="assess">
+        <div>
+          <h2>Belirtileriniz hangi durumla örtüşüyor?</h2>
+          <p>
+            En fazla on soruluk ön değerlendirme; yanıtlarınızı tinnitus, hiperakuzi ve mizofoni tanımlarıyla karşılaştırır.
+            Yaklaşık iki dakika sürer, yanıtlarınız kaydedilmez.
+          </p>
+        </div>
+        <a class="btn btn-primary" href={u('/on-degerlendirme/')}>Ön değerlendirmeyi başlatın</a>
+      </div>
+
       <div class="feature">
         <div>
           <h2>Sessizlik çınlamayı belirginleştirir. Hafif bir ortam sesi yardımcı olabilir.</h2>

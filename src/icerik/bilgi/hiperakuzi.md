@@ -2,6 +2,7 @@
 baslik: Hiperakuzi (ses hassasiyeti)
 ozet: Gündelik seslerin rahatsız edici ölçüde yüksek algılanması neden olur ve nasıl ele alınır?
 sira: 2
+grup: Durumlar
 guncelleme: 2026-11-20
 denetlendi: false
 kaynaklar:

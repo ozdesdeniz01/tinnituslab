@@ -1,0 +1,382 @@
+---
+import Base from '../layouts/Base.astro';
+import { u, olcekler } from '../lib/site.js';
+
+const secenek = {
+  siklik: ['Hayır', 'Bazen', 'Sık sık veya sürekli'],
+  derece: ['Hayır', 'Kısmen', 'Evet'],
+  etki: ['Hiç etkilemiyor', 'Biraz etkiliyor', 'Belirgin biçimde etkiliyor'],
+  sure: [null, 'Üç aydan kısa süredir', 'Üç ay veya daha uzun süredir'],
+};
+
+const acil = [
+  { id: 'a1', metin: 'Çınlamayla birlikte ani gelişen işitme kaybı' },
+  { id: 'a2', metin: 'Yalnızca tek kulakta duyulan, sürekli çınlama' },
+  { id: 'a3', metin: 'Kalp atımıyla eş zamanlı, nabız gibi atan çınlama' },
+  { id: 'a4', metin: 'Baş dönmesi, dengesizlik, yüzde uyuşma veya güçsüzlük' },
+  { id: 'a5', metin: 'Baş veya kulak bölgesine alınan bir darbeden sonra başlayan çınlama' },
+];
+
+const bolumler = [
+  {
+    baslik: 'Kulak çınlaması',
+    sorular: [
+      { id: 't1', tur: 'siklik', metin: 'Dışarıda bir ses kaynağı yokken kulağınızda veya başınızın içinde çınlama, uğultu, vızıltı ya da benzeri bir ses duyuyor musunuz?' },
+      { id: 't2', tur: 'sure', bagli: 't1', metin: 'Bu sesi ne kadar süredir duyuyorsunuz?' },
+      { id: 't3', tur: 'etki', bagli: 't1', metin: 'Bu ses uykunuzu, dikkatinizi veya ruh hâlinizi ne ölçüde etkiliyor?' },
+    ],
+  },
+  {
+    baslik: 'Seslerin yüksekliğine duyarlılık',
+    sorular: [
+      { id: 'h1', tur: 'siklik', metin: 'Çoğu kişinin rahatsız olmadığı gündelik sesler (tabak çatal sesi, trafik, kapı kapanması, çocuk sesi gibi) size aşırı yüksek, rahatsız edici veya ağrı verici geliyor mu?' },
+      { id: 'h2', tur: 'derece', bagli: 'h1', metin: 'Bu rahatsızlık, ses yükseldikçe artıyor mu?' },
+      { id: 'h3', tur: 'siklik', bagli: 'h1', metin: 'Gündelik seslerden korunmak için kulak tıkacı kullandığınız veya bazı ortamlara girmekten kaçındığınız oluyor mu?' },
+    ],
+  },
+  {
+    baslik: 'Belirli seslere verilen tepki',
+    sorular: [
+      { id: 'm1', tur: 'siklik', metin: 'Çiğneme, yutkunma, nefes alma, burun çekme, klavye veya kalem tıkırtısı gibi belirli sesler, kısık olsalar bile sizde yoğun öfke, tiksinti ya da kaygı uyandırıyor mu?' },
+      { id: 'm2', tur: 'derece', bagli: 'm1', metin: 'Bu tepki, sesi belirli kişiler çıkardığında daha da güçleniyor mu?' },
+      { id: 'm3', tur: 'siklik', bagli: 'm1', metin: 'Bu sesler yüzünden ortamdan ayrıldığınız ya da birlikte yemek yemek gibi durumlardan kaçındığınız oluyor mu?' },
+    ],
+  },
+  {
+    baslik: 'İşitme',
+    sorular: [
+      { id: 'i1', tur: 'siklik', metin: 'Konuşulanları anlamakta, özellikle gürültülü ortamlarda güçlük çekiyor musunuz?' },
+    ],
+  },
+];
+
+const yayindakiOlcekler = olcekler();
+---
+
+<Base
+  baslik="Belirti ön değerlendirmesi"
+  aciklama="Tinnitus, hiperakuzi ve mizofoni belirtilerini ayırt etmeye yardımcı olan, tarayıcıda çalışan ve yanıtları kaydetmeyen kısa ön değerlendirme formu."
+>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Belirti ön değerlendirmesi</h1>
+      <p>
+        En fazla on kısa soruyla belirtilerinizin kulak çınlaması, hiperakuzi ve mizofoni tanımlarından hangileriyle
+        örtüştüğünü görün. Yaklaşık iki dakika sürer.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="quiz-note">
+        <p>
+          <strong>Bu form tanı koymaz.</strong> Yanıtlarınızı bu üç durumun bilimsel tanımlarıyla karşılaştırır ve bir
+          sağlık meslek mensubuyla yapacağınız görüşmeye hazırlanmanıza yardımcı olur. Geçerliliği sınanmış bir ölçek
+          değildir; tanı yalnızca muayene ve testlerle konur.
+        </p>
+        <p>Yanıtlarınız yalnızca kendi tarayıcınızda işlenir; kaydedilmez ve hiçbir yere gönderilmez.</p>
+      </div>
+
+      <form class="quiz" id="on-degerlendirme" novalidate>
+        <fieldset class="quiz-part">
+          <legend>Öncelikle</legend>
+          <p class="quiz-help">Aşağıdakilerden biri sizde varsa işaretleyin. Hiçbiri yoksa boş bırakın.</p>
+          <div class="checks">
+            {
+              acil.map((a) => (
+                <label class="check-row">
+                  <input type="checkbox" name="acil" value={a.metin} />
+                  <span>{a.metin}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        {
+          bolumler.map((b) => (
+            <fieldset class="quiz-part">
+              <legend>{b.baslik}</legend>
+              {b.sorular.map((s) => (
+                <div class="q" role="radiogroup" aria-labelledby={`${s.id}-etiket`} data-soru={s.id} data-bagli={s.bagli} hidden={Boolean(s.bagli)}>
+                  <p class="q-text" id={`${s.id}-etiket`}>{s.metin}</p>
+                  <div class="opts">
+                    {secenek[s.tur].map((etiket, i) =>
+                      etiket === null ? null : (
+                        <label>
+                          <input type="radio" name={s.id} value={i} />
+                          <span>{etiket}</span>
+                        </label>
+                      )
+                    )}
+                  </div>
+                </div>
+              ))}
+            </fieldset>
+          ))
+        }
+
+        <p class="quiz-error" id="eksik" role="alert" hidden>Lütfen işaretli soruları da yanıtlayın.</p>
+        <div class="quiz-actions">
+          <button class="btn btn-primary" type="submit">Sonucu göster</button>
+          <button class="btn btn-ghost" type="reset">Yanıtları temizle</button>
+        </div>
+      </form>
+
+      <section class="result" id="sonuc" tabindex="-1" hidden aria-live="polite">
+        <h2>Ön değerlendirme sonucu</h2>
+        <div id="sonuc-kartlar"></div>
+        <div class="result-next">
+          <h3>Bundan sonra</h3>
+          <ul>
+            <li>Bu sonuç bir tanı değildir. Belirtileriniz için bir kulak burun boğaz hekimine veya odyoloğa başvurunuz.</li>
+            <li>
+              Hangi durumda hangi uzmanlık alanına başvurulacağını{' '}
+              <a href={u('/kime-basvurmali/')}>Kime başvurmalı?</a> sayfasında bulabilirsiniz.
+            </li>
+            <li>Sonucu yazdırıp görüşmenize götürebilirsiniz.</li>
+          </ul>
+          <div class="quiz-actions">
+            <button class="btn btn-primary" type="button" id="yazdir">Sonucu yazdır</button>
+            <a class="btn btn-ghost" href={u('/bilgi-merkezi/')}>Bilgi Merkezi</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="prose" style="margin-top:4rem">
+        <h2>Klinikte kullanılan ölçekler</h2>
+        <p>
+          Sağlık meslek mensupları, belirtilerin şiddetini ve günlük yaşama etkisini ölçmek için geçerliliği ve
+          güvenirliği sınanmış ölçeklerden yararlanır. Bu ölçekler tanının yerini tutmaz; değerlendirmenin bir parçası
+          olarak uygulanır ve yorumlanır. Türkçe geçerlik çalışması bulunan başlıca ölçekler şunlardır:
+        </p>
+        <ul>
+          <li>
+            <strong>Tinnitus Engellilik Envanteri (THI):</strong> Çınlamanın günlük yaşama etkisini 25 maddeyle ölçer.
+          </li>
+          <li>
+            <strong>Khalfa Hiperakuzi Anketi:</strong> Ses hassasiyetinin düzeyini değerlendirir. Tinnitusu olan
+            bireyler için gözden geçirilmiş Türkçe formu bulunmaktadır.
+          </li>
+          <li>
+            <strong>Mizofoni Ölçeği:</strong> Mizofoni belirtilerini ve bunlara eşlik eden duygu ve davranışları
+            değerlendirir.
+          </li>
+        </ul>
+        {
+          yayindakiOlcekler.length > 0 && (
+            <>
+              <h3>Çevrim içi doldurulabilen ölçekler</h3>
+              <ul>
+                {yayindakiOlcekler.map((o) => (
+                  <li>
+                    <a href={u(`/olcekler/${o.slug}/`)}>{o.baslik}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </div>
+
+      <div class="refs">
+        <h2>Kaynaklar</h2>
+        <ol>
+          <li>Swedo SE, Baguley DM, Denys D, ve ark. Consensus definition of misophonia: a Delphi study. Frontiers in Neuroscience. 2022;16:841816.</li>
+          <li>Tyler RS, Pienkowski M, Roncancio ER, ve ark. A review of hyperacusis and future directions: part I. Definitions and manifestations. American Journal of Audiology. 2014;23(4):402-419.</li>
+          <li>Cima RFF, Mazurek B, Haider H, ve ark. A multidisciplinary European guideline for tinnitus: diagnostics, assessment, and treatment. HNO. 2019;67(Suppl 1):10-42.</li>
+          <li>Newman CW, Jacobson GP, Spitzer JB. Development of the Tinnitus Handicap Inventory. Archives of Otolaryngology–Head and Neck Surgery. 1996;122(2):143-148.</li>
+          <li>Öztürk Özdeş N, Kır G, Tokgöz Yılmaz S. Revision of the Turkish Khalfa Hyperacusis Questionnaire: a boosted tool for the tinnitus population. Acta Oto-Laryngologica. 2025;145(6):499-505.</li>
+          <li>Sakarya MD, Çakmak E. Mizofoni Ölçeği'nin Türkçe formunun geçerlik ve güvenirlik sınama çalışması. Psikoloji Çalışmaları. 2022;42(1):231-255.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById('on-degerlendirme');
+      const sonuc = document.getElementById('sonuc');
+      const kartlar = document.getElementById('sonuc-kartlar');
+      const eksik = document.getElementById('eksik');
+      const sorular = [...form.querySelectorAll('[data-soru]')];
+
+      const el = (etiket, sinif, metin) => {
+        const e = document.createElement(etiket);
+        if (sinif) e.className = sinif;
+        if (metin) e.textContent = metin;
+        return e;
+      };
+      const kart = (tur, baslik, paragraflar, baglanti) => {
+        const k = el('article', `result-card ${tur}`);
+        k.append(el('h3', '', baslik));
+        paragraflar.filter(Boolean).forEach((p) => k.append(el('p', '', p)));
+        if (baglanti) {
+          const a = el('a', '', baglanti.metin);
+          a.href = baglanti.href;
+          k.append(a);
+        }
+        return k;
+      };
+      const kok = document.querySelector('.logo').getAttribute('href').replace(/\/$/, '');
+
+      form.addEventListener('submit', (olay) => {
+        olay.preventDefault();
+        const v = {};
+        let ilkEksik = null;
+        sorular.forEach((s) => {
+          if (s.hidden) {
+            v[s.dataset.soru] = 0;
+            return;
+          }
+          const secili = s.querySelector('input:checked');
+          s.classList.toggle('eksik', !secili);
+          if (!secili && !ilkEksik) ilkEksik = s;
+          v[s.dataset.soru] = secili ? Number(secili.value) : null;
+        });
+        if (ilkEksik) {
+          eksik.hidden = false;
+          sonuc.hidden = true;
+          ilkEksik.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          ilkEksik.querySelector('input').focus({ preventScroll: true });
+          return;
+        }
+        eksik.hidden = true;
+        const acil = [...form.querySelectorAll('input[name=acil]:checked')].map((i) => i.value);
+        kartlar.replaceChildren();
+
+        if (acil.length) {
+          const k = kart(
+            'acil',
+            'Gecikmeden bir kulak burun boğaz hekimine başvurunuz',
+            ['İşaretlediğiniz belirtiler, beklemeden hekim değerlendirmesi gerektiren durumlar arasındadır:'],
+            { metin: 'Kime başvurmalı?', href: kok + '/kime-basvurmali/' }
+          );
+          const ul = el('ul');
+          acil.forEach((a) => ul.append(el('li', '', a)));
+          k.insertBefore(ul, k.lastElementChild);
+          k.insertBefore(
+            el('p', '', 'Ani işitme kaybı, yüzde uyuşma veya güçsüzlük varsa vakit kaybetmeden acil servise başvurunuz.'),
+            k.lastElementChild
+          );
+          kartlar.append(k);
+        }
+
+        const tin = v.t1 >= 1;
+        const hip = v.h1 >= 1 && v.h2 >= 1;
+        const sesRahatsizligi = v.h1 >= 1 && v.h2 === 0;
+        const miz = v.m1 >= 1;
+
+        if (tin) {
+          kartlar.append(
+            kart(
+              'uyumlu',
+              'Yanıtlarınız kulak çınlaması (tinnitus) tanımıyla örtüşüyor',
+              [
+                'Dışarıda bir ses kaynağı olmadan ses duyduğunuzu bildirdiniz. Tinnitus bir hastalık değil, farklı durumlara eşlik edebilen bir belirtidir.',
+                v.t2 === 2
+                  ? 'Üç ay veya daha uzun süredir devam eden çınlama genellikle süreğen (kronik) olarak adlandırılır. Daha önce değerlendirilmediyse kulak muayenesi ve işitme testi yaptırmanız önerilir.'
+                  : 'Yeni başlayan çınlamaların bir bölümü kendiliğinden azalır. Birkaç haftadan uzun sürerse kulak muayenesi ve işitme testi yaptırmanız önerilir.',
+                v.t3 === 2
+                  ? 'Çınlamanın uykunuzu, dikkatinizi veya ruh hâlinizi belirgin biçimde etkilediğini bildirdiniz. Bu durumda çınlamanın etkisini azaltmaya yönelik yaklaşımlar için bir uzmana başvurmanız yararlı olur.'
+                  : null,
+              ],
+              { metin: 'Tinnitus hakkında bilgi', href: kok + '/bilgi-merkezi/tinnitus/' }
+            )
+          );
+        }
+        if (hip) {
+          kartlar.append(
+            kart(
+              'uyumlu',
+              'Yanıtlarınız hiperakuzi (ses hassasiyeti) tanımıyla örtüşüyor',
+              [
+                'Gündelik seslerin size aşırı yüksek veya rahatsız edici geldiğini ve rahatsızlığın ses yükseldikçe arttığını bildirdiniz. Bu, hiperakuzinin ayırt edici özelliğidir.',
+                v.h3 >= 1
+                  ? 'Gündelik seslerden korunmak için kulak tıkacı kullandığınızı veya ortamlardan kaçındığınızı belirttiniz. Gündelik seslerde sürekli korunma, ses toleransını zamanla daha da düşürebilir; bunu değerlendirme sırasında paylaşmanız önemlidir.'
+                  : null,
+              ],
+              { metin: 'Hiperakuzi hakkında bilgi', href: kok + '/bilgi-merkezi/hiperakuzi/' }
+            )
+          );
+        }
+        if (miz) {
+          kartlar.append(
+            kart(
+              'uyumlu',
+              'Yanıtlarınız mizofoni tanımıyla örtüşüyor',
+              [
+                'Belirli seslerin, kısık olsalar bile sizde yoğun bir duygusal tepki uyandırdığını bildirdiniz. Mizofonide tepki sesin yüksekliğiyle değil, sesin kendisiyle ilgilidir.',
+                v.m2 >= 1 ? 'Tepkinin belirli kişilerin çıkardığı seslerde güçlendiğini belirttiniz; bu, mizofonide sık görülen bir özelliktir.' : null,
+                v.m3 >= 1
+                  ? 'Bu sesler nedeniyle ortamlardan kaçındığınızı belirttiniz. Günlük yaşamınız etkileniyorsa odyolojik değerlendirmenin yanında ruh sağlığı alanından destek almanız yararlı olabilir.'
+                  : null,
+              ],
+              { metin: 'Mizofoni hakkında bilgi', href: kok + '/bilgi-merkezi/mizofoni/' }
+            )
+          );
+        }
+        if (sesRahatsizligi && !miz) {
+          kartlar.append(
+            kart('bilgi', 'Seslerden rahatsızlık bildirdiniz', [
+              'Gündelik seslerden rahatsız olduğunuzu, ancak bu rahatsızlığın sesin yüksekliğiyle arttığını gözlemlemediğinizi belirttiniz. Ses toleransı sorunlarının türünü ayırt etmek için odyolojik değerlendirme gerekir.',
+            ])
+          );
+        }
+        if (hip && miz) {
+          kartlar.append(
+            kart('bilgi', 'Birden fazla durum birlikte görülebilir', [
+              'Hiperakuzi ve mizofoni aynı kişide bir arada bulunabilir. Hangisinin ön planda olduğu ve nasıl ele alınacağı değerlendirme sırasında belirlenir.',
+            ])
+          );
+        }
+        if (!tin && !hip && !miz && !sesRahatsizligi) {
+          kartlar.append(
+            kart('bilgi', 'Yanıtlarınız bu üç durumun tanımlarıyla örtüşmüyor', [
+              'Kulak çınlaması, hiperakuzi veya mizofoniyle örtüşen bir belirti bildirmediniz. Sizi rahatsız eden başka bir işitme ya da ses sorunu varsa bir kulak burun boğaz hekimine başvurabilirsiniz.',
+            ])
+          );
+        }
+        if (v.i1 >= 1) {
+          kartlar.append(
+            kart('bilgi', 'İşitme testi yaptırmanız önerilir', [
+              'Konuşmaları anlamakta güçlük çektiğinizi bildirdiniz. İşitme kaybı, çınlamaya en sık eşlik eden durumdur; işitme testi değerlendirmenin temel adımıdır.',
+            ])
+          );
+        }
+
+        sonuc.hidden = false;
+        sonuc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        sonuc.focus({ preventScroll: true });
+      });
+
+      // Bağlı sorular: ana soruya "Hayır" denirse ayrıntı soruları gizlenir.
+      const bagliGuncelle = () => {
+        sorular.forEach((s) => {
+          const ana = s.dataset.bagli;
+          if (!ana) return;
+          const secili = form.querySelector(`input[name="${ana}"]:checked`);
+          const goster = Boolean(secili) && Number(secili.value) >= 1;
+          s.hidden = !goster;
+          if (!goster) {
+            s.classList.remove('eksik');
+            s.querySelectorAll('input').forEach((i) => (i.checked = false));
+          }
+        });
+      };
+      form.addEventListener('change', (olay) => {
+        olay.target.closest('[data-soru]')?.classList.remove('eksik');
+        bagliGuncelle();
+      });
+      form.addEventListener('reset', () => {
+        sonuc.hidden = true;
+        eksik.hidden = true;
+        sorular.forEach((s) => s.classList.remove('eksik'));
+        setTimeout(bagliGuncelle, 0);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('yazdir').addEventListener('click', () => window.print());
+    })();
+  </script>
+</Base>

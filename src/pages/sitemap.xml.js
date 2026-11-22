@@ -1,4 +1,4 @@
-import { bilgiYazilari, notlar } from '../lib/site.js';
+import { bilgiYazilari, notlar, olcekler } from '../lib/site.js';
 
 export function GET({ site }) {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -9,6 +9,8 @@ export function GET({ site }) {
     '/sss/',
     '/kime-basvurmali/',
     '/sozluk/',
+    '/on-degerlendirme/',
+    ...olcekler().map((o) => `/olcekler/${o.slug}/`),
     '/ortam-sesi/',
     '/yazilar/',
     ...notlar().map((y) => `/yazilar/${y.slug}/`),

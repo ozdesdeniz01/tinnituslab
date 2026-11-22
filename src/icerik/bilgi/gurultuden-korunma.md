@@ -2,6 +2,7 @@
 baslik: Gürültüden korunma
 ozet: Yüksek ses işitmeye nasıl zarar verir, güvenli dinleme için nelere dikkat edilmelidir?
 sira: 6
+grup: Günlük yaşam
 guncelleme: 2026-11-20
 denetlendi: false
 kaynaklar:

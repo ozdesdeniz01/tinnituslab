@@ -1,0 +1,137 @@
+---
+import Base from '../../layouts/Base.astro';
+import { u, olcekler } from '../../lib/site.js';
+
+export function getStaticPaths() {
+  return olcekler().map((o) => ({ params: { slug: o.slug } }));
+}
+const olcek = olcekler().find((o) => o.slug === Astro.params.slug);
+---
+
+<Base baslik={olcek.baslik} aciklama={olcek.aciklama || undefined}>
+  <div class="page-head">
+    <div class="wrap">
+      <p class="meta" style="font-size:1rem;margin-bottom:.6rem"><a href={u('/on-degerlendirme/')}>Belirti ön değerlendirmesi</a></p>
+      <h1>{olcek.baslik}</h1>
+      {olcek.aciklama && <p>{olcek.aciklama}</p>}
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="quiz-note">
+        <p>
+          <strong>Bu ölçek tanı koymaz.</strong> Sonuç, belirtilerin günlük yaşama etkisine ilişkin bir göstergedir ve
+          bir sağlık meslek mensubu tarafından yorumlanmalıdır.
+        </p>
+        <p>Yanıtlarınız yalnızca kendi tarayıcınızda işlenir; kaydedilmez ve hiçbir yere gönderilmez.</p>
+      </div>
+
+      <form class="quiz" id="olcek" novalidate data-araliklar={JSON.stringify(olcek.araliklar)}>
+        <fieldset class="quiz-part">
+          <legend>{olcek.kisaAd || 'Sorular'}</legend>
+          {olcek.yonerge && <p class="quiz-help">{olcek.yonerge}</p>}
+          {
+            olcek.maddeler.map((m, i) => (
+              <div class="q" role="radiogroup" aria-labelledby={`m${i}-etiket`} data-soru={`m${i}`}>
+                <p class="q-text" id={`m${i}-etiket`}>
+                  {i + 1}. {m}
+                </p>
+                <div class="opts">
+                  {olcek.secenekler.map((s) => (
+                    <label>
+                      <input type="radio" name={`m${i}`} value={s.puan} />
+                      <span>{s.etiket}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </fieldset>
+        <p class="quiz-error" id="eksik" role="alert" hidden>Lütfen işaretli soruları da yanıtlayın.</p>
+        <div class="quiz-actions">
+          <button class="btn btn-primary" type="submit">Sonucu göster</button>
+          <button class="btn btn-ghost" type="reset">Yanıtları temizle</button>
+        </div>
+      </form>
+
+      <section class="result" id="sonuc" tabindex="-1" hidden aria-live="polite">
+        <h2>Sonuç</h2>
+        <article class="result-card bilgi">
+          <h3 id="puan-satiri"></h3>
+          <p id="aralik-etiket" style="font-weight:650"></p>
+          <p id="aralik-aciklama"></p>
+        </article>
+        <div class="result-next">
+          <ul>
+            <li>Bu sonuç bir tanı değildir; bir sağlık meslek mensubu tarafından yorumlanmalıdır.</li>
+            <li>Sonucu yazdırıp görüşmenize götürebilirsiniz.</li>
+          </ul>
+          <div class="quiz-actions">
+            <button class="btn btn-primary" type="button" id="yazdir">Sonucu yazdır</button>
+            <a class="btn btn-ghost" href={u('/kime-basvurmali/')}>Kime başvurmalı?</a>
+          </div>
+        </div>
+      </section>
+
+      {
+        (olcek.kaynak || olcek.izin) && (
+          <div class="refs">
+            <h2>Kaynak ve kullanım izni</h2>
+            <ol style="list-style:none;padding:0">
+              {olcek.kaynak && <li>{olcek.kaynak}</li>}
+              {olcek.izin && <li>{olcek.izin}</li>}
+            </ol>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById('olcek');
+      const sonuc = document.getElementById('sonuc');
+      const eksik = document.getElementById('eksik');
+      const sorular = [...form.querySelectorAll('[data-soru]')];
+      const araliklar = JSON.parse(form.dataset.araliklar || '[]');
+      const enCok = sorular.reduce(
+        (t, s) => t + Math.max(...[...s.querySelectorAll('input')].map((i) => Number(i.value) || 0)),
+        0
+      );
+      form.addEventListener('submit', (olay) => {
+        olay.preventDefault();
+        let toplam = 0;
+        let ilkEksik = null;
+        sorular.forEach((s) => {
+          const secili = s.querySelector('input:checked');
+          s.classList.toggle('eksik', !secili);
+          if (!secili && !ilkEksik) ilkEksik = s;
+          toplam += secili ? Number(secili.value) || 0 : 0;
+        });
+        if (ilkEksik) {
+          eksik.hidden = false;
+          sonuc.hidden = true;
+          ilkEksik.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        eksik.hidden = true;
+        const aralik = araliklar.find((a) => toplam >= Number(a.enAz) && toplam <= Number(a.enCok));
+        document.getElementById('puan-satiri').textContent = `Toplam puan: ${toplam} / ${enCok}`;
+        document.getElementById('aralik-etiket').textContent = aralik?.etiket || '';
+        document.getElementById('aralik-aciklama').textContent = aralik?.aciklama || '';
+        sonuc.hidden = false;
+        sonuc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        sonuc.focus({ preventScroll: true });
+      });
+      form.addEventListener('change', (olay) => olay.target.closest('[data-soru]')?.classList.remove('eksik'));
+      form.addEventListener('reset', () => {
+        sonuc.hidden = true;
+        eksik.hidden = true;
+        sorular.forEach((s) => s.classList.remove('eksik'));
+      });
+      document.getElementById('yazdir').addEventListener('click', () => window.print());
+    })();
+  </script>
+</Base>

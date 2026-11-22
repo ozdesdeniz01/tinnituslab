@@ -2,6 +2,7 @@
 baslik: Mizofoni
 ozet: Belirli seslere karşı verilen yoğun duygusal tepkinin özellikleri ve ele alınma yolları.
 sira: 3
+grup: Durumlar
 guncelleme: 2026-11-20
 denetlendi: false
 kaynaklar:

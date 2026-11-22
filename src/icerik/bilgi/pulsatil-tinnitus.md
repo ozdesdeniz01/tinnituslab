@@ -2,6 +2,7 @@
 baslik: Pulsatil tinnitus
 ozet: Kalp atımıyla eş zamanlı duyulan çınlama neden farklıdır ve neden mutlaka değerlendirilmelidir?
 sira: 5
+grup: Durumlar
 guncelleme: 2026-11-20
 denetlendi: false
 kaynaklar:

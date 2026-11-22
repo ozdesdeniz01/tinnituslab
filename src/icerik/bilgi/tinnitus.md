@@ -2,6 +2,7 @@
 baslik: Tinnitus (kulak çınlaması)
 ozet: Çınlama nedir, neden olur, hangi durumlarda değerlendirilmelidir ve nasıl ele alınır?
 sira: 1
+grup: Durumlar
 guncelleme: 2026-11-20
 denetlendi: false
 kaynaklar:

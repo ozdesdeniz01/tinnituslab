@@ -2,6 +2,7 @@
 baslik: Tinnitus ve stres
 ozet: Stres ile çınlama arasındaki karşılıklı ilişki ve bu döngüyü hafifletmeye yardımcı olabilecek yaklaşımlar.
 sira: 7
+grup: Günlük yaşam
 guncelleme: 2026-11-20
 denetlendi: false
 kaynaklar:
