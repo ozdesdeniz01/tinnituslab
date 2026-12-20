@@ -5,10 +5,12 @@ let s = 7;
 for (const k of String(tohum)) s = (s * 31 + k.codePointAt(0)) % 2147483647;
 const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
 const sema = [
-  { zemin: 'var(--soft)', cizgi: 'var(--ink)', ikincil: 'var(--primary)', nokta: 'var(--accent)' },
-  { zemin: 'var(--ink)', cizgi: '#ffffff', ikincil: '#8f81e6', nokta: 'var(--accent)' },
-  { zemin: 'var(--accent-soft)', cizgi: 'var(--primary-dark)', ikincil: 'var(--accent)', nokta: 'var(--ink)' },
-][Math.floor(rnd() * 3)];
+  { zemin: ['#ece8fb', '#f9dcea'], cizgi: '#1e1a3a', ikincil: '#5746c7', nokta: '#f2994a' },
+  { zemin: ['#1e1a3a', '#43349f'], cizgi: '#ffffff', ikincil: '#f6bedb', nokta: '#f2994a' },
+  { zemin: ['#fdeedd', '#fbe7f1'], cizgi: '#43349f', ikincil: '#f2994a', nokta: '#d6569b' },
+  { zemin: ['#5746c7', '#d6569b'], cizgi: '#ffffff', ikincil: '#fdeedd', nokta: '#f2994a' },
+  { zemin: ['#fbe7f1', '#ece8fb'], cizgi: '#a8306f', ikincil: '#5746c7', nokta: '#f2994a' },
+][Math.floor(rnd() * 5)];
 const desen = Math.floor(rnd() * 3);
 const N = 70;
 const dalga = (genlik, faz, ters) =>
@@ -23,10 +25,17 @@ const cubuklar = Array.from({ length: 32 }, (_, i) => {
   return { x: 24 + i * 8.6, h: 10 + k * 110, o: 0.35 + k * 0.65 };
 });
 const merkez = { x: 90 + rnd() * 140, y: 60 + rnd() * 60 };
+const gid = `kz${Math.floor(rnd() * 1e9).toString(36)}`;
 ---
 
 <svg class:list={['kapak', sinif]} viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <rect width="320" height="180" fill={sema.zemin}></rect>
+  <defs>
+    <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color={sema.zemin[0]}></stop>
+      <stop offset="1" stop-color={sema.zemin[1]}></stop>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill={`url(#${gid})`}></rect>
   {
     desen === 0 && (
       <>

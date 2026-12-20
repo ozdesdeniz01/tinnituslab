@@ -35,6 +35,7 @@ const halkalar = [60, 100, 140, 180, 220];
 
 <Base>
   <section class="hero">
+    <div class="hero-zemin" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="wrap">
       <div>
         <h1>{site.anaSayfa.baslik}</h1>
@@ -45,6 +46,18 @@ const halkalar = [60, 100, 140, 180, 220];
         </div>
       </div>
       <svg class="hero-art" viewBox="0 0 480 480" aria-hidden="true">
+        <defs>
+          <radialGradient id="hero-daire" cx="35%" cy="30%" r="80%">
+            <stop offset="0" stop-color="#ffffff"></stop>
+            <stop offset="0.55" stop-color="#ece8fb"></stop>
+            <stop offset="1" stop-color="#f9dcea"></stop>
+          </radialGradient>
+          <linearGradient id="hero-cizgi" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#1e1a3a"></stop>
+            <stop offset="0.6" stop-color="#5746c7"></stop>
+            <stop offset="1" stop-color="#d6569b"></stop>
+          </linearGradient>
+        </defs>
         <circle cx="240" cy="240" r="230" fill="var(--soft)"></circle>
         {
           halkalar.map((r, i) => (
@@ -56,7 +69,7 @@ const halkalar = [60, 100, 140, 180, 220];
           pathLength="1"
           points={noktalar}
           fill="none"
-          stroke="var(--ink)"
+          stroke="url(#hero-cizgi)"
           stroke-width="3.5"
           stroke-linecap="round"
           stroke-linejoin="round"></polyline>
@@ -82,15 +95,15 @@ const halkalar = [60, 100, 140, 180, 220];
 
   <section class="section section-mist">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-belir>
         <h2>Ele aldığımız üç durum</h2>
         <p>
           Tinnitus, hiperakuzi ve mizofoni sıklıkla bir arada görülür; ancak her biri farklı bir düzenekle ortaya çıkar
           ve ayrı bir değerlendirme gerektirir.
         </p>
       </div>
-      <div class="trio">
-        <article>
+      <div class="trio" data-belir="sira">
+        <article class="ton-mor">
           <div class="ico">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <circle cx="6" cy="12" r="2" fill="currentColor"></circle>
@@ -105,7 +118,7 @@ const halkalar = [60, 100, 140, 180, 220];
           </p>
           <a href={u('/bilgi-merkezi/tinnitus/')}>Tinnitus hakkında</a>
         </article>
-        <article>
+        <article class="ton-kayisi">
           <div class="ico">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
               <path d="M4 14v-4M8 16V8M12 19V5M16 21V3M20 16V8"></path>
@@ -119,7 +132,7 @@ const halkalar = [60, 100, 140, 180, 220];
           </p>
           <a href={u('/bilgi-merkezi/hiperakuzi/')}>Hiperakuzi hakkında</a>
         </article>
-        <article>
+        <article class="ton-gul">
           <div class="ico">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"></path>
@@ -174,7 +187,7 @@ const halkalar = [60, 100, 140, 180, 220];
 
   <section class="section section-mist">
     <div class="wrap">
-      <div class="assess">
+      <div class="assess" data-belir>
         <div>
           <h2>Belirtileriniz hangi durumla örtüşüyor?</h2>
           <p>
@@ -185,7 +198,7 @@ const halkalar = [60, 100, 140, 180, 220];
         <a class="btn btn-primary" href={u('/on-degerlendirme/')}>Ön değerlendirmeyi başlatın</a>
       </div>
 
-      <div class="feature">
+      <div class="feature" data-belir>
         <div>
           <h2>Sessizlik çınlamayı belirginleştirir. Hafif bir ortam sesi yardımcı olabilir.</h2>
           <p>
@@ -199,7 +212,7 @@ const halkalar = [60, 100, 140, 180, 220];
             Array.from({ length: 24 }, (_, i) => {
               const k = Math.abs(Math.sin(i * 0.55));
               const h = 20 + k * 110;
-              return <rect x={i * 10 + 2} y={80 - h / 2} width="5" height={h} rx="2.5" fill="var(--accent)" opacity={0.35 + k * 0.65} />;
+              return <rect class="cubuk" style={`--i:${i}`} x={i * 10 + 2} y={80 - h / 2} width="5" height={h} rx="2.5" fill="var(--accent)" opacity={0.45 + k * 0.55} />;
             })
           }
         </svg>
@@ -209,14 +222,14 @@ const halkalar = [60, 100, 140, 180, 220];
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-belir>
         <h2>Bilgi Merkezi</h2>
         <p>
           Belirtiler, nedenler, değerlendirme süreci ve güncel yaklaşımlar. Tüm içerikler uluslararası kılavuzlar ve
           hakemli yayınlar temel alınarak hazırlanmıştır.
         </p>
       </div>
-      <div class="tiles">
+      <div class="tiles" data-belir="sira">
         {
           bilgi.map((b) => (
             <a class="tile" href={u(`/bilgi-merkezi/${b.slug}/`)}>
@@ -235,7 +248,7 @@ const halkalar = [60, 100, 140, 180, 220];
 
   <section class="section">
     <div class="wrap">
-      <div class="notice on-dark">
+      <div class="notice on-dark" data-belir>
         <div>
           <h2>Ne zaman gecikmeden hekime başvurulmalı?</h2>
           <p>
@@ -257,10 +270,10 @@ const halkalar = [60, 100, 140, 180, 220];
 
   <section class="section section-mist">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-belir>
         <h2>Sık sorulan sorular</h2>
       </div>
-      <div class="faq">
+      <div class="faq" data-belir="sira">
         {
           sss.slice(0, 5).map((q) => (
             <details>
@@ -278,11 +291,11 @@ const halkalar = [60, 100, 140, 180, 220];
     guncel.length > 0 && (
       <section class="section">
         <div class="wrap">
-          <div class="section-head">
+          <div class="section-head" data-belir>
             <h2>Güncel</h2>
             <p>Yeni yazılar, alandaki gelişmeler ve TinnitusLab’den duyurular.</p>
           </div>
-          <div class="kartlar" data-belir>
+          <div class="kartlar" data-belir="sira">
             {guncel.map((g) => <Kart belge={g} yorumSayisi={yorumSayisi[g.id] ?? 0} />)}
           </div>
           <p style="margin-top:2rem"><a class="btn btn-ghost" href="/yazilar/">Tümünü görün</a></p>
@@ -293,11 +306,11 @@ const halkalar = [60, 100, 140, 180, 220];
 
   <section class="section section-mist">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head" data-belir>
         <h2>Araştırmaya katkı</h2>
         <p>Kulak çınlaması hakkında bilinenler, araştırmacıların ve gönüllü katılımcıların emeğiyle artıyor.</p>
       </div>
-      <div class="ikili" data-belir>
+      <div class="ikili" data-belir="sira">
         <a class="ikili-kart" href="/arastirma/is-birligi/">
           <h3>Araştırmacılar için</h3>
           <p>Tinnitus, hiperakuzi ve mizofoni üzerine çalışan araştırmacılarla ortak çalışmalara ve uluslararası projelere açığız.</p>

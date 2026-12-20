@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/ek.css';
+import '../styles/renk.css';
 import { olcekler } from '../lib/site.js';
 
 const site = Astro.locals.site;
@@ -99,6 +100,7 @@ const veri = yapisalVeri ?? {
     </script>
   </head>
   <body>
+    <div class="ilerleme" aria-hidden="true"></div>
     <a class="skip" href="#icerik">İçeriğe geç</a>
     <header class="site-header">
       <div class="wrap">
@@ -250,7 +252,7 @@ const veri = yapisalVeri ?? {
         const gizli = document.querySelectorAll('[data-belir]');
         if (!gizli.length) return;
         if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          gizli.forEach((e) => e.classList.add('gorundu'));
+          gizli.forEach((e) => e.classList.add('gorundu', 'bitti'));
           return;
         }
         const izleyici = new IntersectionObserver(
@@ -258,6 +260,7 @@ const veri = yapisalVeri ?? {
             kayitlar.forEach((k) => {
               if (k.isIntersecting) {
                 k.target.classList.add('gorundu');
+                setTimeout(() => k.target.classList.add('bitti'), 1200);
                 izleyici.unobserve(k.target);
               }
             }),

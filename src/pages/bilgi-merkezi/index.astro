@@ -29,7 +29,7 @@ const gruplar = [
               <h2>{g.ad}</h2>
               <p>{g.aciklama}</p>
             </div>
-            <div class="tiles plain">
+            <div class="tiles plain" data-belir="sira">
               {g.yazilar.map((b) => (
                 <a class="tile" href={`/bilgi-merkezi/${b.slug}/`}>
                   <div>
@@ -47,7 +47,7 @@ const gruplar = [
       <div class="section-head" style="margin:4rem 0 1.5rem">
         <h2>Rehberler ve araçlar</h2>
       </div>
-      <div class="guides">
+      <div class="guides" data-belir="sira">
         <a class="guide" href="/on-degerlendirme/"><strong>Belirti ön değerlendirmesi</strong>Belirtilerinizin hangi durumla örtüştüğünü gösteren kısa form</a>
         <a class="guide" href="/sss/"><strong>Sık sorulan sorular</strong>Çınlama ve ses toleransına ilişkin temel soruların yanıtları</a>
         <a class="guide" href="/soru-sor/"><strong>Soru sorun</strong>Yanıtını bulamadığınız soruyu bize iletin</a>

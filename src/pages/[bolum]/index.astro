@@ -40,7 +40,7 @@ const sekmeler = [
   <section class="section">
     <div class="wrap">
       {liste.length === 0 && <p class="bos">{metin.bos}</p>}
-      <div class="kartlar">
+      <div class="kartlar" data-belir="sira">
         {liste.map((b) => <Kart belge={b} yorumSayisi={yorumSayisi[b.id] ?? 0} etiket={false} />)}
       </div>
     </div>
