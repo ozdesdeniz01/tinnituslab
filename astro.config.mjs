@@ -40,6 +40,6 @@ export default defineConfig({
     define: { __OG_LISTESI__: JSON.stringify(ogListesi) },
     // sanitize-html (CommonJS) yalnızca ESM olan htmlparser2'yi çağırır; Vercel'de bu çalışmadığı için
     // ikisi de sunucu paketine gömülür.
-    ssr: { external: ['@electric-sql/pglite', 'postgres'], noExternal: ['sanitize-html', 'htmlparser2'] },
+    ssr: { external: ['@electric-sql/pglite', 'postgres'], noExternal: ['dayjs', 'dom-serializer', 'domelementtype', 'domhandler', 'domutils', 'entities', 'escape-string-regexp', 'htmlparser2', 'is-plain-object', 'launder', 'nanoid', 'picocolors', 'postcss', 'sanitize-html', 'source-map-js'] },
   },
 });
