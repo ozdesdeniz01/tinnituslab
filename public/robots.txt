@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /yonetim/
+Disallow: /ara/
 
 Sitemap: https://tinnitusslab.com/sitemap.xml

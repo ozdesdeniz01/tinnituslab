@@ -9,7 +9,8 @@ const sayi = Astro.locals.sayi ?? {};
 const { baslik, aciklama = site.aciklama, yapisalVeri, gorsel = '/og.png', tur = 'website', dizinleme = true } = Astro.props;
 const tamBaslik = baslik ? `${baslik} | ${site.ad}` : `${site.ad} | Kulak çınlaması, hiperakuzi ve mizofoni`;
 const yol = Astro.url.pathname;
-const kok = Astro.url.origin;
+// Asıl adres: SITE_URL tanımlıysa o (önizleme ve vercel.app adresleri asıl siteyi göstersin), değilse isteğin geldiği adres.
+const kok = (process.env.SITE_URL || Astro.url.origin).replace(/\/$/, '');
 const canonical = new URL(yol, kok);
 const ogGorsel = new URL(gorsel, kok);
 
