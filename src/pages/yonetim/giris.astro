@@ -15,7 +15,7 @@ if (Astro.request.method === 'POST') {
     return Astro.redirect('/yonetim/');
   }
   eposta = String(form.get('eposta') ?? '').trim().slice(0, 160);
-  const iz = izUret(istemciAdresi(Astro));
+  const iz = await izUret(istemciAdresi(Astro));
   if (await cokDenemeMi(iz)) {
     hata = 'Çok sayıda hatalı deneme yapıldı. Lütfen 15 dakika sonra yeniden deneyiniz.';
   } else {

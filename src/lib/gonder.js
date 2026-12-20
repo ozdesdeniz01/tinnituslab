@@ -31,7 +31,7 @@ export async function yorumIsle(Astro, belge) {
   if (BAGLANTI.test(deger.metin) || BAGLANTI.test(deger.ad)) return hata('Yorumlarda internet adresi paylaşılamıyor. Lütfen bağlantıyı çıkarıp yeniden gönderiniz.');
   if (form.get('onay') !== 'evet') return hata('Devam etmek için aydınlatma metnini okuduğunuzu onaylayınız.');
 
-  const iz = izUret(istemciAdresi(Astro));
+  const iz = await izUret(istemciAdresi(Astro));
   if ((await sonYorumSayisi(iz, 10)) >= 3) return hata('Kısa sürede birden çok yorum gönderdiniz. Lütfen birkaç dakika sonra yeniden deneyiniz.');
   const [ayni] = await q(`SELECT id FROM yorum WHERE belge_id = $1 AND eposta = $2 AND metin = $3 LIMIT 1`, [belge.id, deger.eposta, deger.metin]);
   const durum = Astro.locals.site.yorum.onay ? 'bekliyor' : 'yayinda';
@@ -61,7 +61,7 @@ export async function basvuruIsle(Astro, tur, alanlar) {
     if (a.zorunlu && deger[ad].length < (a.enAz ?? 2)) return hata(`“${a.etiket}” alanını doldurunuz.`);
   }
   if (form.get('onay') !== 'evet') return hata('Devam etmek için aydınlatma metnini okuduğunuzu onaylayınız.');
-  const iz = izUret(istemciAdresi(Astro));
+  const iz = await izUret(istemciAdresi(Astro));
   if ((await sonBasvuruSayisi(iz, 10)) >= 3) return hata('Kısa sürede birden çok ileti gönderdiniz. Lütfen birkaç dakika sonra yeniden deneyiniz.');
 
   const { ad, eposta, ...veri } = deger;

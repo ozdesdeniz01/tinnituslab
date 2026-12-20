@@ -21,10 +21,27 @@ export function parolaDogru(parola, kayit) {
   return timingSafeEqual(beklenen, gelen);
 }
 
+let tuz; // Promise<string>
+
+/** Adres özetleri için gizli değer: ilk kullanımda rastgele üretilir ve veritabanında saklanır. */
+function tuzAl() {
+  if (!tuz) {
+    tuz = (async () => {
+      if (process.env.OTURUM_GIZLI) return process.env.OTURUM_GIZLI;
+      await q(`INSERT INTO ayar (anahtar, deger) VALUES ('tuz', to_jsonb($1::text)) ON CONFLICT (anahtar) DO NOTHING`, [randomBytes(24).toString('hex')]);
+      const [s] = await q(`SELECT deger #>> '{}' AS deger FROM ayar WHERE anahtar = 'tuz'`);
+      return s.deger;
+    })().catch((hata) => {
+      tuz = undefined;
+      throw hata;
+    });
+  }
+  return tuz;
+}
+
 /** İstek sahibini tanımlayan, geri döndürülemez iz (IP özetinden). */
-export function izUret(adres) {
-  const gizli = process.env.OTURUM_GIZLI || 'tinnituslab-yerel';
-  return ozet(`${gizli}:${adres || 'bilinmiyor'}`).slice(0, 32);
+export async function izUret(adres) {
+  return ozet(`${await tuzAl()}:${adres || 'bilinmiyor'}`).slice(0, 32);
 }
 
 export function istemciAdresi(Astro) {
