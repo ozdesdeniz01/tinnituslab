@@ -1,0 +1,70 @@
+---
+import Yonetim from '../../layouts/Yonetim.astro';
+import { basvurular, basvuruOkundu, basvuruSil } from '../../lib/veri.js';
+import { tarihSaat } from '../../lib/metin.js';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = Number(form.get('id')) || 0;
+  const islem = form.get('islem');
+  if (islem === 'okundu') await basvuruOkundu(id, true);
+  else if (islem === 'okunmadi') await basvuruOkundu(id, false);
+  else if (islem === 'sil') await basvuruSil(id);
+  return Astro.redirect(`/yonetim/basvurular/?oldu=${islem}`);
+}
+const liste = await basvurular();
+const turAdi = { iletisim: 'İletişim', isbirligi: 'İş birliği', gonullu: 'Gönüllü katılım' };
+const alanAdi = { konu: 'Konu', mesaj: 'İleti', kurum: 'Kurum', alan: 'Çalışma alanı', calisma: 'Çalışma', telefon: 'Telefon' };
+const oldu = { okundu: 'Okundu olarak işaretlendi.', okunmadi: 'Okunmadı olarak işaretlendi.', sil: 'Başvuru silindi.' }[Astro.url.searchParams.get('oldu')];
+---
+
+<Yonetim baslik="Başvurular">
+  <div class="sayfa-ust">
+    <div>
+      <h1>Başvurular</h1>
+      <p>İletişim formundan, iş birliği ve gönüllü katılım sayfalarından gelen iletiler. Bunlar sitede yayımlanmaz.</p>
+    </div>
+  </div>
+  {oldu && <p class="bildiri tamam" role="status" data-gecici>{oldu}</p>}
+  {liste.length === 0 && <div class="kutu bos-kutu"><p>Henüz başvuru yok. Formlardan gelen iletiler burada görünecek.</p></div>}
+  <div class="yorum-yigin">
+    {liste.map((b) => (
+      <article class:list={['kutu yorum-kutu', { soluk: b.okundu }]}>
+        <header>
+          <div>
+            <strong>{b.ad}</strong>
+            <a href={`mailto:${b.eposta}`}>{b.eposta}</a>
+          </div>
+          <div class="etiketler">
+            <span class="etiket mor">{turAdi[b.tur] ?? b.tur}</span>
+            {!b.okundu && <span class="etiket sari">Yeni</span>}
+          </div>
+        </header>
+        <p class="yorum-yer">{tarihSaat(b.tarih)}</p>
+        <dl class="veri">
+          {Object.entries(b.veri ?? {}).filter(([, v]) => v).map(([k, v]) => (
+            <>
+              <dt>{alanAdi[k] ?? k}</dt>
+              <dd class="yorum-metin">{v}</dd>
+            </>
+          ))}
+        </dl>
+        <footer>
+          <a class="dugme birincil" href={`mailto:${b.eposta}`}>E-postayla yanıtla</a>
+          <form method="post">
+            <input type="hidden" name="id" value={b.id} />
+            <button class="dugme" name="islem" value={b.okundu ? 'okunmadi' : 'okundu'} type="submit">{b.okundu ? 'Okunmadı yap' : 'Okundu yap'}</button>
+          </form>
+          <details class="sil-onay">
+            <summary class="dugme tehlike-yazi">Sil</summary>
+            <form method="post">
+              <input type="hidden" name="id" value={b.id} />
+              <span>Bu başvuru kalıcı olarak silinsin mi?</span>
+              <button class="dugme tehlike" name="islem" value="sil" type="submit">Evet, sil</button>
+            </form>
+          </details>
+        </footer>
+      </article>
+    ))}
+  </div>
+</Yonetim>

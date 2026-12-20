@@ -1,0 +1,186 @@
+---
+import Yonetim from '../../../../layouts/Yonetim.astro';
+import { belgeKimlikle, belgeKaydet, belgeSil } from '../../../../lib/veri.js';
+import { TURLER, belgeYolu } from '../../../../lib/turler.js';
+import { bugun, isoTarih, youtubeKimlik } from '../../../../lib/metin.js';
+
+const { tur, id: hamId } = Astro.params;
+const t = TURLER[tur];
+if (!t) return Astro.redirect('/yonetim/');
+const yeni = hamId === 'yeni';
+const id = yeni ? 0 : Number(hamId) || 0;
+let kayit = yeni ? null : await belgeKimlikle(id);
+if (!yeni && (!kayit || kayit.tur !== tur)) return Astro.redirect(`/yonetim/icerik/${tur}/`);
+
+const ana = ['baslik', 'ozet', 'govde', 'kapak', 'tarih', 'sira'];
+const tarihli = t.alanlar.some((a) => a.ad === 'tarih');
+// Formda gösterilecek değerler
+let v = {
+  baslik: kayit?.baslik ?? '',
+  ozet: kayit?.ozet ?? '',
+  govde: kayit?.govde ?? '',
+  kapak: kayit?.kapak ?? '',
+  tarih: kayit?.tarih || (tarihli ? bugun() : ''),
+  sira: kayit?.sira ?? 0,
+  yayinda: kayit?.yayinda ?? true,
+  ek: { ...(kayit?.ek ?? {}) },
+};
+let hata = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (form.get('islem') === 'sil' && !yeni) {
+    await belgeSil(tur, id);
+    return Astro.redirect(`/yonetim/icerik/${tur}/?oldu=silindi`);
+  }
+  const metin = (ad, sinir) => String(form.get(ad) ?? '').replace(/\r/g, '').trim().slice(0, sinir);
+  v.yayinda = form.get('yayinda') !== 'taslak';
+  for (const a of t.alanlar) {
+    let deger;
+    if (a.tur === 'zengin') deger = String(form.get(a.ad) ?? '').slice(0, 200000);
+    else if (a.tur === 'sayi') deger = Math.trunc(Number(form.get(a.ad)) || 0);
+    else if (a.tur === 'onay') deger = form.get(a.ad) === 'evet';
+    else if (a.tur === 'satirlar') deger = metin(a.ad, 20000).split('\n').map((s) => s.trim()).filter(Boolean);
+    else if (a.tur === 'tarih') deger = isoTarih(metin(a.ad, 10));
+    else if (a.tur === 'secim') deger = a.secenekler.includes(metin(a.ad, 80)) ? metin(a.ad, 80) : a.secenekler[0];
+    else deger = metin(a.ad, a.tur === 'uzun' ? 5000 : 500);
+    if (a.ad.startsWith('ek.')) v.ek[a.ad.slice(3)] = deger;
+    else v[a.ad] = deger;
+    if (a.zorunlu && !deger && !hata) hata = `“${a.etiket}” alanını doldurunuz.`;
+  }
+  if (!hata && tur === 'video' && !youtubeKimlik(v.ek.adres)) hata = 'YouTube bağlantısı tanınamadı. Videoyu YouTube’da açıp adres çubuğundaki bağlantıyı yapıştırınız.';
+  if (!hata) {
+    const kimlik = await belgeKaydet(tur, id, v);
+    return Astro.redirect(`/yonetim/icerik/${tur}/${kimlik}/?oldu=${yeni ? 'eklendi' : 'kaydedildi'}`);
+  }
+}
+const olduKod = Astro.url.searchParams.get('oldu');
+const al = (a) => (a.ad.startsWith('ek.') ? v.ek[a.ad.slice(3)] : v[a.ad]);
+const zenginVar = t.alanlar.some((a) => a.tur === 'zengin' || a.tur === 'gorsel');
+const kucuk = t.ad.toLocaleLowerCase('tr-TR');
+---
+
+<Yonetim baslik={yeni ? `Yeni ${kucuk}` : v.baslik || t.ad}>
+  <p class="geri"><a href={`/yonetim/icerik/${tur}/`}>← {t.cogul}</a></p>
+  <div class="sayfa-ust">
+    <div><h1>{yeni ? `Yeni ${kucuk}` : `${t.ad} düzenle`}</h1></div>
+    {kayit?.yayinda && <a class="dugme" href={belgeYolu(kayit)} target="_blank" rel="noopener">Sitede gör</a>}
+  </div>
+  {olduKod && !hata && (
+    <p class="bildiri tamam" role="status" data-gecici>
+      {v.yayinda ? 'Kaydedildi. Değişiklik sitede yayında.' : 'Taslak olarak kaydedildi. Sitede görünmüyor.'}
+      {v.yayinda && kayit && <a href={belgeYolu(kayit)} target="_blank" rel="noopener">Sitede gör</a>}
+    </p>
+  )}
+  {hata && <p class="bildiri hata" role="alert">{hata}</p>}
+
+  <form method="post" class="duzenle" id="duzenle" data-izle>
+    <div class="kutu alanlar">
+      {
+        t.alanlar.map((a) => {
+          const d = al(a);
+          const kimlik = `a-${a.ad.replace('.', '-')}`;
+          return (
+            <div class:list={['alan', `alan-${a.tur}`]}>
+              {a.tur !== 'onay' && <label for={kimlik} id={`${kimlik}-etiket`}>{a.etiket}{a.zorunlu && <span class="zorunlu" aria-hidden="true"> *</span>}</label>}
+              {a.tur === 'metin' && <input id={kimlik} type="text" name={a.ad} value={d ?? ''} required={a.zorunlu} maxlength="500" class:list={{ baslik: a.ad === 'baslik' }} />}
+              {a.tur === 'uzun' && <textarea id={kimlik} name={a.ad} rows={a.ad === 'ozet' && tur !== 'sss' && tur !== 'terim' ? 3 : 6} maxlength="5000">{d ?? ''}</textarea>}
+              {a.tur === 'sayi' && <input id={kimlik} type="number" name={a.ad} value={d || ''} class="kisa" />}
+              {a.tur === 'tarih' && <input id={kimlik} type="date" name={a.ad} value={d ?? ''} class="kisa" />}
+              {a.tur === 'secim' && (
+                <select id={kimlik} name={a.ad} class="kisa">
+                  {a.secenekler.map((s) => <option selected={d === s}>{s}</option>)}
+                </select>
+              )}
+              {a.tur === 'satirlar' && <textarea id={kimlik} name={a.ad} rows="6">{Array.isArray(d) ? d.join('\n') : ''}</textarea>}
+              {a.tur === 'onay' && (
+                <label class="onay"><input type="checkbox" name={a.ad} value="evet" checked={d === true} /> <span>{a.etiket}</span></label>
+              )}
+              {a.tur === 'gorsel' && (
+                <div class="gorsel-alan" data-gorsel>
+                  <input type="hidden" name={a.ad} value={d ?? ''} />
+                  <div class="gorsel-onizleme" hidden={!d}>{d && <img src={d} alt="" />}</div>
+                  <div class="gorsel-dugmeler">
+                    <label class="dugme">
+                      <span data-sec>{d ? 'Görseli değiştir' : 'Görsel seç'}</span>
+                      <input type="file" accept="image/jpeg,image/png,image/webp" class="gizli-girdi" id={kimlik} />
+                    </label>
+                    <button type="button" class="dugme tehlike-yazi" data-kaldir hidden={!d}>Görseli kaldır</button>
+                    <span class="yukleme-durum" role="status"></span>
+                  </div>
+                </div>
+              )}
+              {a.tur === 'zengin' && (
+                <div class="zengin" data-zengin>
+                  <div class="arac" role="toolbar" aria-label="Biçimlendirme">
+                    <button type="button" data-komut="formatBlock" data-deger="h2" title="Başlık">Başlık</button>
+                    <button type="button" data-komut="formatBlock" data-deger="h3" title="Alt başlık">Alt başlık</button>
+                    <button type="button" data-komut="formatBlock" data-deger="p" title="Düz yazı">Düz yazı</button>
+                    <span class="ayir"></span>
+                    <button type="button" data-komut="bold" title="Kalın"><b>K</b></button>
+                    <button type="button" data-komut="italic" title="İtalik"><i>İ</i></button>
+                    <button type="button" data-komut="insertUnorderedList" title="Madde listesi">• Liste</button>
+                    <button type="button" data-komut="insertOrderedList" title="Numaralı liste">1. Liste</button>
+                    <button type="button" data-komut="formatBlock" data-deger="blockquote" title="Alıntı">Alıntı</button>
+                    <span class="ayir"></span>
+                    <button type="button" data-baglanti title="Bağlantı ekle">Bağlantı</button>
+                    <label class="arac-dosya" title="Görsel ekle">Görsel<input type="file" accept="image/jpeg,image/png,image/webp" class="gizli-girdi" data-gorsel-ekle /></label>
+                    <label class="arac-dosya" title="PDF belge ekle">Belge<input type="file" accept="application/pdf" class="gizli-girdi" data-belge-ekle /></label>
+                    <span class="yukleme-durum" role="status"></span>
+                  </div>
+                  <div class="baglanti-satir" hidden>
+                    <input type="text" inputmode="url" placeholder="https://…" aria-label="Bağlantı adresi" autocomplete="off" />
+                    <button type="button" class="dugme birincil" data-baglanti-ekle>Ekle</button>
+                    <button type="button" class="dugme" data-baglanti-kaldir>Bağlantıyı kaldır</button>
+                    <button type="button" class="dugme" data-baglanti-vazgec>Vazgeç</button>
+                  </div>
+                  <div class="yazi-alani prose" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby={`${kimlik}-etiket`} id={kimlik} set:html={d ?? ''} />
+                  <textarea name={a.ad} hidden>{d ?? ''}</textarea>
+                </div>
+              )}
+              {a.yardim && <small>{a.yardim}</small>}
+            </div>
+          );
+        })
+      }
+    </div>
+
+    <div class="kaydet-cubugu">
+      <fieldset class="yayin-durumu">
+        <legend>Yayın durumu</legend>
+        <label><input type="radio" name="yayinda" value="yayinda" checked={v.yayinda} /> <span>Yayında</span></label>
+        <label><input type="radio" name="yayinda" value="taslak" checked={!v.yayinda} /> <span>Taslak <span class="genis">(sitede görünmez)</span></span></label>
+      </fieldset>
+      <div class="kaydet-dugmeler">
+        <a class="dugme genis" href={`/yonetim/icerik/${tur}/`}>Vazgeç</a>
+        <button class="dugme birincil buyuk" type="submit" name="islem" value="kaydet">Kaydet</button>
+      </div>
+    </div>
+  </form>
+
+  {
+    !yeni && (
+      <details class="sil-onay tek">
+        <summary class="dugme tehlike-yazi">Bu {kucuk} kaydını sil</summary>
+        <form method="post">
+          <span>Kalıcı olarak silinecek{t.yorum ? '; altındaki yorumlar da silinir' : ''}. Bu işlem geri alınamaz.</span>
+          <button class="dugme tehlike" name="islem" value="sil" type="submit">Evet, sil</button>
+        </form>
+      </details>
+    )
+  }
+  {zenginVar && <script is:inline src="/panel/duzenleyici.js" defer></script>}
+  <script is:inline>
+    (() => {
+      // Kaydedilmemiş değişiklik varken sayfadan ayrılma uyarısı
+      const form = document.querySelector('form[data-izle]');
+      let degisti = false;
+      form.addEventListener('input', () => (degisti = true));
+      form.addEventListener('degisti', () => (degisti = true));
+      form.addEventListener('submit', () => (degisti = false));
+      window.addEventListener('beforeunload', (olay) => {
+        if (degisti) olay.preventDefault();
+      });
+    })();
+  </script>
+</Yonetim>

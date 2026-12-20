@@ -1,0 +1,148 @@
+---
+import Yonetim from '../../layouts/Yonetim.astro';
+import { ayarlar, ayarKaydet } from '../../lib/veri.js';
+import { q } from '../../lib/db.js';
+import { parolaDogru, parolaDegistir, oturumAc } from '../../lib/oturum.js';
+
+let site = await ayarlar({ taze: true });
+let hata = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const m = (ad, sinir = 500) => String(form.get(ad) ?? '').replace(/\r/g, '').trim().slice(0, sinir);
+  if (form.get('islem') === 'parola') {
+    const [y] = await q('SELECT parola FROM yonetici WHERE id = $1', [Astro.locals.yonetici.id]);
+    const yeni = String(form.get('yeni') ?? '');
+    if (!y || !parolaDogru(String(form.get('eski') ?? ''), y.parola)) hata = 'Şimdiki parolanız hatalı.';
+    else if (yeni.length < 10) hata = 'Yeni parola en az 10 karakter olmalıdır.';
+    else if (yeni !== String(form.get('yeni2') ?? '')) hata = 'İki yeni parola birbirini tutmuyor.';
+    else {
+      await parolaDegistir(Astro.locals.yonetici.id, yeni);
+      await oturumAc(Astro, Astro.locals.yonetici.id);
+      return Astro.redirect('/yonetim/ayarlar/?oldu=parola#hesap');
+    }
+  } else {
+    const baglanti = (ad) => (/^https?:\/\//.test(m(ad)) ? m(ad) : m(ad) ? 'https://' + m(ad) : '');
+    await ayarKaydet({
+      ad: m('ad', 60) || 'TinnitusLab',
+      aciklama: m('aciklama', 400),
+      anaSayfa: { baslik: m('anaBaslik', 160), giris: m('anaGiris', 500) },
+      hakkimizda: m('hakkimizda', 8000),
+      uzman: {
+        ad: m('uzmanAd', 120),
+        unvan: m('uzmanUnvan', 120),
+        foto: m('uzmanFoto', 300),
+        fotoAciklama: m('uzmanFotoAciklama', 200),
+        kisaOzgecmis: m('uzmanKisa', 600),
+        ozgecmis: m('uzmanOzgecmis', 5000),
+        scholar: baglanti('uzmanScholar'),
+      },
+      iletisim: { telefon: m('telefon', 40), eposta: m('eposta', 160), adres: m('adres', 300), calismaSaatleri: m('calismaSaatleri', 160) },
+      sosyal: { instagram: baglanti('instagram'), youtube: baglanti('youtube'), linkedin: baglanti('linkedin') },
+      yorum: { onay: form.get('yorumOnay') === 'evet', tamAd: form.get('yorumTamAd') === 'evet' },
+    });
+    return Astro.redirect('/yonetim/ayarlar/?oldu=kaydedildi');
+  }
+}
+const oldu = { kaydedildi: 'Kaydedildi. Değişiklikler sitede yayında.', parola: 'Parolanız değiştirildi.' }[Astro.url.searchParams.get('oldu')];
+const u = site.uzman;
+---
+
+<Yonetim baslik="Site bilgileri">
+  <div class="sayfa-ust">
+    <div>
+      <h1>Site bilgileri</h1>
+      <p>Ana sayfadaki karşılama metni, Hakkımızda yazısı, özgeçmiş, iletişim bilgileri ve yorum ayarları.</p>
+    </div>
+  </div>
+  {oldu && !hata && <p class="bildiri tamam" role="status" data-gecici>{oldu}</p>}
+  {hata && <p class="bildiri hata" role="alert">{hata}</p>}
+
+  <form method="post" class="duzenle" id="duzenle" data-izle>
+    <section class="kutu alanlar">
+      <h2>Ana sayfa</h2>
+      <div class="alan"><label for="anaBaslik">Karşılama başlığı</label><input id="anaBaslik" type="text" name="anaBaslik" value={site.anaSayfa.baslik} maxlength="160" /><small>Ana sayfanın en üstünde büyük harflerle görünen cümle.</small></div>
+      <div class="alan"><label for="anaGiris">Karşılama metni</label><textarea id="anaGiris" name="anaGiris" rows="3" maxlength="500">{site.anaSayfa.giris}</textarea></div>
+      <div class="alan"><label for="aciklama">Sitenin kısa tanıtımı</label><textarea id="aciklama" name="aciklama" rows="3" maxlength="400">{site.aciklama}</textarea><small>Sayfanın altında ve Google arama sonuçlarında görünür.</small></div>
+      <input type="hidden" name="ad" value={site.ad} />
+    </section>
+
+    <section class="kutu alanlar">
+      <h2>Hakkımızda</h2>
+      <div class="alan"><label for="hakkimizda">Hakkımızda yazısı</label><textarea id="hakkimizda" name="hakkimizda" rows="12" maxlength="8000">{site.hakkimizda}</textarea><small>Paragrafları bir boş satırla ayırınız.</small></div>
+    </section>
+
+    <section class="kutu alanlar">
+      <h2>Uzman bilgileri</h2>
+      <div class="ikili-alan">
+        <div class="alan"><label for="uzmanAd">Ad ve soyad</label><input id="uzmanAd" type="text" name="uzmanAd" value={u.ad} maxlength="120" /></div>
+        <div class="alan"><label for="uzmanUnvan">Unvan</label><input id="uzmanUnvan" type="text" name="uzmanUnvan" value={u.unvan} maxlength="120" /></div>
+      </div>
+      <div class="alan alan-gorsel">
+        <label for="uzmanFoto">Fotoğraf</label>
+        <div class="gorsel-alan" data-gorsel>
+          <input type="hidden" name="uzmanFoto" value={u.foto} />
+          <div class="gorsel-onizleme dikey" hidden={!u.foto}>{u.foto && <img src={u.foto} alt="" />}</div>
+          <div class="gorsel-dugmeler">
+            <label class="dugme"><span data-sec>{u.foto ? 'Fotoğrafı değiştir' : 'Fotoğraf seç'}</span><input type="file" accept="image/jpeg,image/png,image/webp" class="gizli-girdi" id="uzmanFoto" /></label>
+            <button type="button" class="dugme tehlike-yazi" data-kaldir hidden={!u.foto}>Fotoğrafı kaldır</button>
+            <span class="yukleme-durum" role="status"></span>
+          </div>
+        </div>
+      </div>
+      <div class="alan"><label for="uzmanFotoAciklama">Fotoğraf açıklaması</label><input id="uzmanFotoAciklama" type="text" name="uzmanFotoAciklama" value={u.fotoAciklama} maxlength="200" /></div>
+      <div class="alan"><label for="uzmanKisa">Kısa özgeçmiş</label><textarea id="uzmanKisa" name="uzmanKisa" rows="3" maxlength="600">{u.kisaOzgecmis}</textarea><small>Ana sayfada adınızın yanında görünür. İki cümle yeterlidir.</small></div>
+      <div class="alan"><label for="uzmanOzgecmis">Özgeçmiş</label><textarea id="uzmanOzgecmis" name="uzmanOzgecmis" rows="8" maxlength="5000">{u.ozgecmis}</textarea><small>Hakkımızda sayfasında görünür. Paragrafları bir boş satırla ayırınız.</small></div>
+      <div class="alan"><label for="uzmanScholar">Google Akademik profili</label><input id="uzmanScholar" type="text" name="uzmanScholar" value={u.scholar} maxlength="300" /></div>
+    </section>
+
+    <section class="kutu alanlar">
+      <h2>İletişim bilgileri</h2>
+      <p class="kutu-not">Boş bıraktığınız bilgi sitede gösterilmez.</p>
+      <div class="ikili-alan">
+        <div class="alan"><label for="eposta">E-posta adresi</label><input id="eposta" type="email" name="eposta" value={site.iletisim.eposta} maxlength="160" /><small>Buraya yazdığınız adres sitede herkese açık görünür.</small></div>
+        <div class="alan"><label for="telefon">Telefon</label><input id="telefon" type="text" name="telefon" value={site.iletisim.telefon} maxlength="40" /></div>
+      </div>
+      <div class="alan"><label for="adres">Adres</label><input id="adres" type="text" name="adres" value={site.iletisim.adres} maxlength="300" /></div>
+      <div class="alan"><label for="calismaSaatleri">Çalışma saatleri</label><input id="calismaSaatleri" type="text" name="calismaSaatleri" value={site.iletisim.calismaSaatleri} maxlength="160" /></div>
+      <div class="ikili-alan uclu">
+        <div class="alan"><label for="instagram">Instagram</label><input id="instagram" type="text" name="instagram" value={site.sosyal.instagram} maxlength="300" /></div>
+        <div class="alan"><label for="youtube">YouTube</label><input id="youtube" type="text" name="youtube" value={site.sosyal.youtube} maxlength="300" /></div>
+        <div class="alan"><label for="linkedin">LinkedIn</label><input id="linkedin" type="text" name="linkedin" value={site.sosyal.linkedin} maxlength="300" /></div>
+      </div>
+    </section>
+
+    <section class="kutu alanlar">
+      <h2>Yorum ayarları</h2>
+      <div class="alan"><label class="onay"><input type="checkbox" name="yorumOnay" value="evet" checked={site.yorum.onay} /> <span>Yorumlar ben onayladıktan sonra yayımlansın</span></label><small>İşaretli değilken yorumlar gönderildiği anda yayımlanır. İstenmeyen yorumlar artarsa bunu açabilirsiniz.</small></div>
+      <div class="alan"><label class="onay"><input type="checkbox" name="yorumTamAd" value="evet" checked={site.yorum.tamAd} /> <span>Yorum yazanların soyadı açık görünsün</span></label><small>İşaretli değilken soyadın yalnızca baş harfi görünür (Ayşe K.). Sağlıkla ilgili bir sitede bu, okurların gizliliğini korur.</small></div>
+    </section>
+
+    <div class="kaydet-cubugu">
+      <span></span>
+      <div class="kaydet-dugmeler"><button class="dugme birincil buyuk" type="submit" name="islem" value="kaydet">Kaydet</button></div>
+    </div>
+  </form>
+
+  <form method="post" class="kutu alanlar" id="hesap">
+    <h2>Parola değiştir</h2>
+    <input type="hidden" name="islem" value="parola" />
+    <div class="alan"><label for="eski">Şimdiki parola</label><input id="eski" class="kisa" type="password" name="eski" required autocomplete="current-password" /></div>
+    <div class="ikili-alan">
+      <div class="alan"><label for="yeni">Yeni parola</label><input id="yeni" type="password" name="yeni" required minlength="10" autocomplete="new-password" /><small>En az 10 karakter.</small></div>
+      <div class="alan"><label for="yeni2">Yeni parola (yeniden)</label><input id="yeni2" type="password" name="yeni2" required minlength="10" autocomplete="new-password" /></div>
+    </div>
+    <div><button class="dugme" type="submit">Parolayı değiştir</button></div>
+  </form>
+
+  <script is:inline src="/panel/duzenleyici.js" defer></script>
+  <script is:inline>
+    (() => {
+      const form = document.querySelector('form[data-izle]');
+      let degisti = false;
+      form.addEventListener('input', () => (degisti = true));
+      form.addEventListener('degisti', () => (degisti = true));
+      form.addEventListener('submit', () => (degisti = false));
+      window.addEventListener('beforeunload', (olay) => degisti && olay.preventDefault());
+    })();
+  </script>
+</Yonetim>

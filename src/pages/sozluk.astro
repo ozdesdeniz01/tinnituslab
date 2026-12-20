@@ -1,27 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
-import sozluk from '../data/sozluk.json';
-const liste = (Array.isArray(sozluk) ? sozluk : []).filter((t) => t?.terim).sort((a, b) => a.terim.localeCompare(b.terim, 'tr'));
+import { belgeler } from '../lib/veri.js';
+const terimler = (await belgeler('terim')).sort((a, b) => a.baslik.localeCompare(b.baslik, 'tr'));
 ---
 
-<Base baslik="Terimler sözlüğü" aciklama="Odyoloji ve kulak burun boğaz alanında sık kullanılan terimlerin açıklamaları.">
+<Base baslik="Terimler sözlüğü" aciklama="Odyoloji ve kulak burun boğaz alanında sık karşılaşılan terimlerin açıklamaları.">
   <div class="page-head">
     <div class="wrap">
       <h1>Terimler sözlüğü</h1>
-      <p>Odyoloji ve kulak burun boğaz alanında sık kullanılan terimlerin açıklamaları.</p>
+      <p>Muayenede, raporlarda ve yazılarımızda karşılaşabileceğiniz terimlerin kısa açıklamaları.</p>
     </div>
   </div>
   <section class="section">
     <div class="wrap">
       <dl class="glossary">
-        {
-          liste.map((t) => (
-            <div>
-              <dt>{t.terim}</dt>
-              <dd>{t.tanim}</dd>
-            </div>
-          ))
-        }
+        {terimler.map((t) => (
+          <div>
+            <dt>{t.baslik}</dt>
+            <dd>{t.ozet}</dd>
+          </div>
+        ))}
       </dl>
     </div>
   </section>

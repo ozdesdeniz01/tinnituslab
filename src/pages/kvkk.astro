@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, u } from '../lib/site.js';
+const site = Astro.locals.site;
 const sorumlu = site.uzman.ad || site.ad;
+const u = (p) => p;
 ---
 
 <Base baslik="KVKK aydınlatma metni" aciklama="Kişisel verilerin işlenmesine ilişkin aydınlatma metni.">
@@ -20,27 +21,39 @@ const sorumlu = site.uzman.ad || site.ad;
       </p>
 
       <h2>İşlenen kişisel veriler</h2>
-      <p>İletişim formunu doldurmanız hâlinde aşağıdaki veriler işlenir:</p>
+      <p>Sitede yalnızca sizin yazarak verdiğiniz bilgiler işlenir:</p>
       <ul>
-        <li>Kimlik bilgisi: ad ve soyadı</li>
-        <li>İletişim bilgisi: telefon numarası ve e-posta adresi</li>
-        <li>Başvuru içeriği: mesaj alanına yazdığınız bilgiler</li>
+        <li><strong>Yorum yazdığınızda veya soru sorduğunuzda:</strong> adınız ve soyadınız, e-posta adresiniz, yazdığınız metin.</li>
+        <li><strong>İletişim, iş birliği veya gönüllü katılım formunu doldurduğunuzda:</strong> adınız ve soyadınız, e-posta adresiniz, forma yazdığınız diğer bilgiler.</li>
+        <li><strong>Kötüye kullanımı önlemek için:</strong> gönderimin yapıldığı internet adresinden (IP) üretilen ve geri döndürülemeyen bir özet değeri. IP adresinizin kendisi saklanmaz.</li>
       </ul>
       <p>
-        Sağlık verileri Kanun uyarınca özel nitelikli kişisel veridir. Bu nedenle iletişim formuna ayrıntılı sağlık
-        bilgisi yazmamanızı rica ederiz.
+        Belirti ön değerlendirmesinde ve ölçeklerde verdiğiniz yanıtlar yalnızca tarayıcınızda işlenir; bize
+        gönderilmez ve kaydedilmez.
+      </p>
+      <p>
+        Sağlık verileri Kanun uyarınca özel nitelikli kişisel veridir. Bu nedenle yorumlara, sorulara ve formlara
+        kimliğinizle birlikte ayrıntılı sağlık bilgisi yazmamanızı rica ederiz.
+      </p>
+
+      <h2>Herkese açık yayımlanan bilgiler</h2>
+      <p>
+        Yorumunuz veya sorunuz, adınızla birlikte sitede herkese açık yayımlanır. {site.yorum.tamAd ? 'Adınız ve soyadınız yazdığınız biçimde görünür.' : 'Soyadınızın yalnızca baş harfi görünür.'}
+        E-posta adresiniz yayımlanmaz. Yorumunuzun silinmesini dilediğiniz zaman <a href={u('/iletisim/')}>iletişim sayfasından</a> isteyebilirsiniz.
       </p>
 
       <h2>İşleme amaçları ve hukuki sebep</h2>
       <p>
-        Kişisel verileriniz; mesajınızın yanıtlanması ve sizinle iletişim kurulması amaçlarıyla, Kanun'un 5. maddesinde belirtilen hukuki sebeplere dayanılarak işlenir.
+        Kişisel verileriniz; yorumunuzun ve sorunuzun yayımlanması, yanıtlanması, başvurunuzun değerlendirilmesi,
+        sizinle iletişim kurulması ve sitenin kötüye kullanımının önlenmesi amaçlarıyla, Kanun’un 5. maddesinde
+        belirtilen hukuki sebeplere ve verdiğiniz onaya dayanılarak işlenir.
       </p>
 
       <h2>Verilerin aktarımı</h2>
       <p>
-        Form aracılığıyla ilettiğiniz bilgiler, başvurunun e-posta yoluyla tarafımıza ulaştırılması için form altyapısı
-        hizmeti sağlayan ve sunucuları yurt dışında bulunabilen hizmet sağlayıcı üzerinden iletilir. Verileriniz bunun
-        dışında, yasal yükümlülükler saklı kalmak üzere, üçüncü kişilerle paylaşılmaz.
+        Site ve veritabanı, sunucuları yurt dışında bulunan barındırma hizmeti sağlayıcıları üzerinde çalışır; bu
+        nedenle verileriniz yurt dışındaki sunucularda saklanır. Verileriniz bunun dışında, yasal yükümlülükler saklı
+        kalmak üzere, üçüncü kişilerle paylaşılmaz.
       </p>
 
       <h2>Saklama süresi</h2>
@@ -50,15 +63,15 @@ const sorumlu = site.uzman.ad || site.ad;
       </p>
 
       <h2>Haklarınız</h2>
-      <p>Kanun'un 11. maddesi uyarınca veri sorumlusuna başvurarak;</p>
+      <p>Kanun’un 11. maddesi uyarınca veri sorumlusuna başvurarak;</p>
       <ul>
         <li>kişisel verilerinizin işlenip işlenmediğini öğrenme,</li>
         <li>işlenmişse buna ilişkin bilgi talep etme,</li>
         <li>işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
         <li>verilerin aktarıldığı üçüncü kişileri bilme,</li>
         <li>eksik veya yanlış işlenen verilerin düzeltilmesini isteme,</li>
-        <li>Kanun'da öngörülen koşullar çerçevesinde verilerin silinmesini veya yok edilmesini isteme,</li>
-        <li>Kanun'a aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
+        <li>Kanun’da öngörülen koşullar çerçevesinde verilerin silinmesini veya yok edilmesini isteme,</li>
+        <li>Kanun’a aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme</li>
       </ul>
       <p>haklarına sahipsiniz.</p>
 

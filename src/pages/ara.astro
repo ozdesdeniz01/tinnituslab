@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import { q } from '../lib/db.js';
+import { belgeYolu, TURLER } from '../lib/turler.js';
+
+const sorgu = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 80);
+let sonuclar = [];
+if (sorgu.length >= 2) {
+  const desen = `%${sorgu.replace(/[\\%_]/g, (k) => '\\' + k)}%`;
+  sonuclar = await q(
+    `SELECT id, tur, slug, baslik, ozet FROM belge
+     WHERE yayinda AND tur <> 'sayfa' AND (baslik ILIKE $1 OR ozet ILIKE $1 OR govde ILIKE $1)
+     ORDER BY (baslik ILIKE $1) DESC, (ozet ILIKE $1) DESC, tarih DESC LIMIT 40`,
+    [desen]
+  );
+}
+---
+
+<Base baslik="Sitede ara" dizinleme={false}>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Sitede ara</h1>
+      <form class="arama" method="get" action="/ara/" role="search">
+        <label class="gizli" for="q">Aranacak sözcük</label>
+        <input id="q" type="search" name="q" value={sorgu} placeholder="Örneğin: uyku, kulaklık, hiperakuzi" minlength="2" maxlength="80" required autofocus={!sorgu} />
+        <button class="btn btn-primary" type="submit">Ara</button>
+      </form>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap dar">
+      {sorgu && sonuclar.length === 0 && (
+        <div class="bos-kutu">
+          <h3>“{sorgu}” için sonuç bulunamadı</h3>
+          <p>Başka bir sözcükle deneyebilir veya <a href="/soru-sor/">sorunuzu bize iletebilirsiniz</a>.</p>
+        </div>
+      )}
+      {sonuclar.length > 0 && <p class="meta">{sonuclar.length} sonuç</p>}
+      <div class="posts">
+        {sonuclar.map((s) => (
+          <a class="post-link" href={belgeYolu(s)}>
+            <time>{TURLER[s.tur]?.cogul}</time>
+            <div>
+              <h3>{s.baslik}</h3>
+              {s.ozet && <p>{s.ozet.length > 180 ? s.ozet.slice(0, 177).trimEnd() + '…' : s.ozet}</p>}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

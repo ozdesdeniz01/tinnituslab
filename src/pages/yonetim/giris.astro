@@ -1,0 +1,58 @@
+---
+import Yonetim from '../../layouts/Yonetim.astro';
+import { girisDene, oturumAc, cokDenemeMi, izUret, istemciAdresi, yoneticiVarMi, onizlemeGirisi } from '../../lib/oturum.js';
+import { onizlemeAcik } from '../../lib/db.js';
+
+if (Astro.locals.yonetici) return Astro.redirect('/yonetim/');
+const onizleme = await onizlemeAcik();
+const kurulu = await yoneticiVarMi();
+let hata = '';
+let eposta = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (form.get('islem') === 'onizleme' && onizleme) {
+    await onizlemeGirisi(Astro);
+    return Astro.redirect('/yonetim/');
+  }
+  eposta = String(form.get('eposta') ?? '').trim().slice(0, 160);
+  const iz = izUret(istemciAdresi(Astro));
+  if (await cokDenemeMi(iz)) {
+    hata = 'Çok sayıda hatalı deneme yapıldı. Lütfen 15 dakika sonra yeniden deneyiniz.';
+  } else {
+    const y = await girisDene(eposta, String(form.get('parola') ?? ''), iz);
+    if (y) {
+      await oturumAc(Astro, y.id);
+      return Astro.redirect('/yonetim/');
+    }
+    hata = 'E-posta adresi veya parola hatalı.';
+  }
+}
+---
+
+<Yonetim baslik="Giriş" acik>
+  <div class="giris-kutu">
+    <h1>Yönetim paneli</h1>
+    {
+      onizleme && (
+        <form method="post" class="onizleme-giris">
+          <input type="hidden" name="islem" value="onizleme" />
+          <p>Bu bir önizlemedir. Paneli parola olmadan deneyebilirsiniz; yaptığınız değişiklikler kalıcı değildir.</p>
+          <button class="dugme birincil buyuk" type="submit">Önizleme paneline girin</button>
+        </form>
+      )
+    }
+    {
+      kurulu ? (
+        <form method="post" class="alanlar">
+          {onizleme && <p class="ayrac">veya hesabınızla giriş yapın</p>}
+          {hata && <p class="bildiri hata" role="alert">{hata}</p>}
+          <label>E-posta adresi<input type="email" name="eposta" required autocomplete="username" value={eposta} autofocus={!onizleme} /></label>
+          <label>Parola<input type="password" name="parola" required autocomplete="current-password" /></label>
+          <button class="dugme birincil buyuk" type="submit">Giriş yap</button>
+        </form>
+      ) : (
+        !onizleme && <p>Henüz yönetici hesabı oluşturulmamış. <a href="/yonetim/kurulum/">Kurulumu başlatın</a>.</p>
+      )
+    }
+  </div>
+</Yonetim>

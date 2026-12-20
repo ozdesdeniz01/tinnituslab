@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import Yorumlar from '../components/Yorumlar.astro';
+import { belge } from '../lib/veri.js';
+import { yorumIsle } from '../lib/gonder.js';
+
+const sayfa = await belge('sayfa', 'soru-sor');
+if (!sayfa) return Astro.rewrite('/404/');
+let sonuc = null;
+if (Astro.request.method === 'POST') {
+  sonuc = await yorumIsle(Astro, sayfa);
+  if (sonuc.tamam) return Astro.redirect(`/soru-sor/?yorum=${sonuc.durum}#yorumlar`);
+}
+const uzman = Astro.locals.site.uzman;
+---
+
+<Base baslik="Soru Sorun" aciklama="Kulak çınlaması, ses hassasiyeti ve mizofoni hakkındaki sorularınızı iletin; yanıtlar herkesin yararlanabilmesi için bu sayfada yayımlanır.">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Soru Sorun</h1>
+      <p>
+        Kulak çınlaması, ses hassasiyeti ve mizofoni hakkında merak ettiklerinizi yazın. Sorunuz ve yanıtı, aynı şeyi
+        merak eden herkesin yararlanabilmesi için bu sayfada yayımlanır.
+      </p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap">
+      <div class="soru-kural">
+        <div>
+          <h2>Sormadan önce</h2>
+          <ul>
+            <li>Sorunuzun yanıtı <a href="/sss/">sık sorulan sorularda</a> veya <a href="/bilgi-merkezi/">Bilgi Merkezi</a>’nde olabilir.</li>
+            <li>Yanıtlar genel bilgi verir. Muayene olmadan tanı konamaz, tedavi önerilemez.</li>
+            <li>Sorunuz herkese açık yayımlanır; kimlik, adres veya rapor gibi kişisel bilgilerinizi yazmayınız.</li>
+          </ul>
+        </div>
+        <div class="acil">
+          <h2>Beklemeyin</h2>
+          <p>
+            Çınlama ani işitme kaybı, şiddetli baş dönmesi, yüzde uyuşma veya güçsüzlükle birlikte başladıysa soru
+            sormayı beklemeden bir sağlık kuruluşuna başvurunuz.
+          </p>
+          <p><a href="/kime-basvurmali/">Kime başvurmalı?</a></p>
+        </div>
+      </div>
+      <Yorumlar belge={sayfa} sonuc={sonuc} kip="soru" />
+      {uzman.ad && <p class="meta" style="margin-top:2rem">Soruları {uzman.ad} yanıtlar. Yanıt süresi soruların sayısına göre değişir.</p>}
+    </div>
+  </section>
+</Base>

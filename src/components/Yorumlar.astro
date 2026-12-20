@@ -1,0 +1,82 @@
+---
+// Yorum listesi ve yorum formu. "soru" kipinde aynı yapı Soru Sorun sayfasında kullanılır.
+import { yorumlar } from '../lib/veri.js';
+import { kisaAd, tarih } from '../lib/metin.js';
+
+const { belge, sonuc = null, kip = 'yorum' } = Astro.props;
+const site = Astro.locals.site;
+const liste = await yorumlar(belge.id);
+const gonderildi = Astro.url.searchParams.get('yorum');
+const deger = sonuc?.deger ?? {};
+const soru = kip === 'soru';
+const adGoster = (ad) => (site.yorum.tamAd ? ad : kisaAd(ad));
+const basHarf = (ad) => (ad.trim()[0] || '?').toLocaleUpperCase('tr-TR');
+const sirali = soru ? [...liste].reverse() : liste;
+---
+
+<section class="yorumlar" id="yorumlar" aria-labelledby="yorum-baslik">
+  <h2 id="yorum-baslik">
+    {soru ? 'Sorular ve yanıtlar' : 'Yorumlar'}
+    {liste.length > 0 && <span class="yorum-sayi">{liste.length}</span>}
+  </h2>
+
+  {gonderildi === 'tamam' && <p class="bildirim tamam" role="status">{soru ? 'Sorunuz yayımlandı. Yanıtlandığında bu sayfada görünecek.' : 'Yorumunuz yayımlandı. Teşekkür ederiz.'}</p>}
+  {gonderildi === 'bekliyor' && <p class="bildirim tamam" role="status">{soru ? 'Sorunuz bize ulaştı. İncelendikten sonra yayımlanacak.' : 'Yorumunuz bize ulaştı. İncelendikten sonra yayımlanacak.'}</p>}
+
+  <div class:list={['yorum-duzen', { ters: soru }]}>
+    <div class="yorum-liste">
+      {liste.length === 0 && <p class="bos">{soru ? 'Henüz soru sorulmadı. İlk soruyu siz sorabilirsiniz.' : 'Henüz yorum yapılmadı. İlk yorumu siz yazabilirsiniz.'}</p>}
+      {
+        sirali.map((y) => (
+          <article class="yorum" id={`yorum-${y.id}`}>
+            <div class="yorum-ust">
+              <span class="avatar" aria-hidden="true">{basHarf(y.ad)}</span>
+              <div>
+                <strong>{adGoster(y.ad)}</strong>
+                <time datetime={new Date(y.tarih).toISOString()}>{tarih(y.tarih)}</time>
+              </div>
+            </div>
+            <p class="yorum-metin">{y.metin}</p>
+            {y.yanit && (
+              <div class="yanit">
+                <p class="yanit-kim">
+                  <img src="/favicon.png" alt="" width="20" height="20" />
+                  <strong>{site.uzman.ad || site.ad}</strong> yanıtladı
+                </p>
+                <p class="yorum-metin">{y.yanit}</p>
+              </div>
+            )}
+          </article>
+        ))
+      }
+    </div>
+
+    <form class="form yorum-form" method="post" action={`${Astro.url.pathname}#yorum-yaz`} id="yorum-yaz">
+      <h3>{soru ? 'Sorunuzu yazın' : 'Yorum yazın'}</h3>
+      {sonuc?.hata && <p class="bildirim hata" role="alert">{sonuc.hata}</p>}
+      <label>
+        Adınız ve soyadınız
+        <input type="text" name="ad" required minlength="3" maxlength="80" autocomplete="name" value={deger.ad ?? ''} />
+        <small>{site.yorum.tamAd ? 'Adınız yorumunuzla birlikte yayımlanır.' : 'Sitede soyadınızın yalnızca baş harfi görünür (örneğin Ayşe K.).'}</small>
+      </label>
+      <label>
+        E-posta adresiniz
+        <input type="email" name="eposta" required maxlength="160" autocomplete="email" value={deger.eposta ?? ''} />
+        <small>Yayımlanmaz, kimseyle paylaşılmaz.</small>
+      </label>
+      <label>
+        {soru ? 'Sorunuz' : 'Yorumunuz'}
+        <textarea name="metin" required minlength="10" maxlength="2000" rows="5">{deger.metin ?? ''}</textarea>
+        <small>{soru ? 'Sorunuz ve yanıtı bu sayfada herkese açık yayımlanır.' : 'Yorumunuz gönderdiğiniz anda herkese açık yayımlanır.'} Kimlik, adres veya rapor gibi kişisel bilgilerinizi yazmayınız.</small>
+      </label>
+      <label class="hp" aria-hidden="true">Bu alanı boş bırakınız <input type="text" name="web" tabindex="-1" autocomplete="off" /></label>
+      <input type="hidden" name="zaman" value={Date.now()} />
+      <label class="check">
+        <input type="checkbox" name="onay" value="evet" required />
+        <span><a href="/kvkk/" target="_blank" rel="noopener">Aydınlatma metnini</a> okudum; adımın ve {soru ? 'sorumun' : 'yorumumun'} bu sitede yayımlanmasını kabul ediyorum.</span>
+      </label>
+      <p class="form-not">Buradaki yanıtlar genel bilgilendirme amacı taşır; muayenenin yerini tutmaz. Acil bir durumda 112’yi arayınız.</p>
+      <div><button class="btn btn-primary" type="submit">{soru ? 'Soruyu gönder' : 'Yorumu gönder'}</button></div>
+    </form>
+  </div>
+</section>

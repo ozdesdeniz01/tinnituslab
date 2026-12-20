@@ -1,6 +1,6 @@
 ---
 const { baslik } = Astro.props;
-const adres = new URL(Astro.url.pathname, Astro.site).href;
+const adres = new URL(Astro.url.pathname, Astro.url.origin).href;
 const e = encodeURIComponent;
 const kanallar = [
   { ad: 'WhatsApp', href: `https://wa.me/?text=${e(`${baslik} ${adres}`)}` },

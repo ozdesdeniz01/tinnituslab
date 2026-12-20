@@ -1,0 +1,23 @@
+---
+// Güncel içerik kartı: kapak, tür etiketi, başlık, özet, tarih.
+import Kapak from './Kapak.astro';
+import { TURLER, belgeYolu } from '../lib/turler.js';
+import { tarih, isoTarih, dosyaYolu } from '../lib/metin.js';
+const { belge, yorumSayisi = 0, etiket = true } = Astro.props;
+const kapak = dosyaYolu(belge.kapak);
+---
+
+<a class="kart" href={belgeYolu(belge)}>
+  <div class="kart-gorsel">
+    {kapak ? <img src={kapak} alt="" loading="lazy" /> : <Kapak tohum={belge.slug} />}
+    {etiket && <span class="rozet" data-tur={belge.tur}>{TURLER[belge.tur]?.ad}</span>}
+  </div>
+  <div class="kart-govde">
+    <h3>{belge.baslik}</h3>
+    {belge.ozet && <p>{belge.ozet}</p>}
+    <p class="kart-alt">
+      {tarih(belge.tarih) && <time datetime={isoTarih(belge.tarih)}>{tarih(belge.tarih)}</time>}
+      {yorumSayisi > 0 && <span>{yorumSayisi} yorum</span>}
+    </p>
+  </div>
+</a>

@@ -1,10 +1,29 @@
 import { defineConfig } from 'astro/config';
+import vercel from '@astrojs/vercel';
+import node from '@astrojs/node';
+import fs from 'node:fs';
 
-// SITE_URL ve BASE_PATH, GitHub Actions tarafından verilir.
-// Özel alan adı bağlandığında BASE_PATH "/" olur.
+// Hazır paylaşım görselleri (public/og/<adres>.png)
+const ogListesi = fs.existsSync('public/og')
+  ? fs.readdirSync('public/og').filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4))
+  : [];
+
+// YEREL=1 ile derlenirse site kendi bilgisayarınızda (node) çalışır; aksi hâlde Vercel için derlenir.
+const yerel = process.env.YEREL === '1';
+
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://example.com',
-  base: process.env.BASE_PATH || '/',
+  site: process.env.SITE_URL || 'https://tinnitusslab.com',
+  output: 'server',
+  adapter: yerel
+    ? node({ mode: 'standalone' })
+    : vercel({
+        // Önizleme veritabanının (PGlite) çalışma dosyaları
+        includeFiles: [
+          './node_modules/@electric-sql/pglite/dist/pglite.wasm',
+          './node_modules/@electric-sql/pglite/dist/pglite.data',
+          './node_modules/@electric-sql/pglite/dist/initdb.wasm',
+        ],
+      }),
   trailingSlash: 'always',
   // Eski adresler: daha önce paylaşılmış bağlantılar kırılmasın.
   redirects: {
@@ -12,8 +31,13 @@ export default defineConfig({
     '/notlar/[slug]': '/yazilar/[slug]',
     '/blog': '/yazilar/',
     '/blog/[slug]': '/yazilar/[slug]',
-    '/akademik-calismalar': '/hakkimizda/#akademik-calismalar',
+    '/akademik-calismalar': '/arastirma/#yayinlar',
     '/hizmetler': '/bilgi-merkezi/',
     '/test': '/on-degerlendirme/',
+    '/guncel': '/yazilar/',
+  },
+  vite: {
+    define: { __OG_LISTESI__: JSON.stringify(ogListesi) },
+    ssr: { external: ['@electric-sql/pglite', 'postgres'] },
   },
 });

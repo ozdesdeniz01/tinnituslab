@@ -1,0 +1,48 @@
+---
+// Yazılar, Haberler ve Duyurular: aynı sayfa düzeni, sekmelerle geçiş.
+import Base from '../../layouts/Base.astro';
+import Kart from '../../components/Kart.astro';
+import { belgeler, yorumSayilari } from '../../lib/veri.js';
+import { GUNCEL_BOLUMLERI } from '../../lib/turler.js';
+
+const tur = GUNCEL_BOLUMLERI[Astro.params.bolum];
+if (!tur) return Astro.rewrite('/404/');
+const sayi = Astro.locals.sayi;
+const metin = {
+  yazi: { baslik: 'Yazılar', giris: 'Kulak çınlaması ve ses toleransı üzerine, konuları ayrıntısıyla ele alan yazılar.', bos: 'Henüz yazı yayımlanmadı.' },
+  haber: { baslik: 'Haberler', giris: 'Tinnitus, hiperakuzi ve mizofoni alanındaki araştırmalardan ve gelişmelerden haberler.', bos: 'Henüz haber yayımlanmadı.' },
+  duyuru: { baslik: 'Duyurular', giris: 'TinnitusLab’deki yenilikler, etkinlikler ve çağrılar.', bos: 'Henüz duyuru yayımlanmadı.' },
+}[tur];
+const liste = await belgeler(tur);
+const yorumSayisi = await yorumSayilari(liste.map((b) => b.id));
+const sekmeler = [
+  { ad: 'Yazılar', yol: '/yazilar/', tur: 'yazi' },
+  { ad: 'Haberler', yol: '/haberler/', tur: 'haber' },
+  { ad: 'Duyurular', yol: '/duyurular/', tur: 'duyuru' },
+].filter((s) => s.tur === tur || (sayi[s.tur] ?? 0) > 0);
+---
+
+<Base baslik={metin.baslik} aciklama={metin.giris}>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>{metin.baslik}</h1>
+      <p>{metin.giris}</p>
+      {
+        (sekmeler.length > 1 || (sayi.video ?? 0) > 0) && (
+          <nav class="sekmeler" aria-label="Güncel bölümleri">
+            {sekmeler.map((s) => <a href={s.yol} aria-current={s.tur === tur ? 'page' : undefined}>{s.ad}</a>)}
+            {(sayi.video ?? 0) > 0 && <a href="/videolar/">Videolar</a>}
+          </nav>
+        )
+      }
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap">
+      {liste.length === 0 && <p class="bos">{metin.bos}</p>}
+      <div class="kartlar">
+        {liste.map((b) => <Kart belge={b} yorumSayisi={yorumSayisi[b.id] ?? 0} etiket={false} />)}
+      </div>
+    </div>
+  </section>
+</Base>

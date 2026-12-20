@@ -1,0 +1,94 @@
+---
+import '../styles/yonetim.css';
+import { ozet } from '../lib/veri.js';
+import { onizlemeMi } from '../lib/db.js';
+import { TURLER } from '../lib/turler.js';
+
+const { baslik, acik = false } = Astro.props;
+const yol = Astro.url.pathname;
+const yonetici = Astro.locals.yonetici;
+const o = acik ? null : await ozet();
+const onizleme = await onizlemeMi();
+const dikkat = o ? o.yorum.yanitsiz + o.yorum.bekleyen : 0;
+const tur = (t) => ({ ad: TURLER[t].cogul, yol: `/yonetim/icerik/${t}/` });
+const menu = [
+  { baslik: null, ogeler: [{ ad: 'Genel bakış', yol: '/yonetim/', tam: true }, { ad: 'Yorumlar ve sorular', yol: '/yonetim/yorumlar/', rozet: dikkat }, { ad: 'Başvurular', yol: '/yonetim/basvurular/', rozet: o?.basvuru.yeni }] },
+  { baslik: 'Güncel', ogeler: [tur('yazi'), tur('haber'), tur('duyuru'), tur('video')] },
+  { baslik: 'Bilgi Merkezi', ogeler: [{ ...tur('bilgi'), ad: 'Bilgi yazıları' }, tur('sss'), tur('terim')] },
+  { baslik: 'Araştırma', ogeler: [tur('yayin'), tur('calisma'), tur('cagri')] },
+  { baslik: 'Site', ogeler: [{ ad: 'Site bilgileri', yol: '/yonetim/ayarlar/' }] },
+];
+const aktif = (m) => (m.tam ? yol === m.yol : yol.startsWith(m.yol));
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{baslik ? `${baslik} | ` : ''}TinnitusLab Yönetim</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+  </head>
+  <body class:list={{ acik }}>
+    {
+      acik ? (
+        <main class="giris-sayfa">
+          <a href="/" class="giris-logo"><img src="/logo.png" alt="TinnitusLab" width="356" height="96" /></a>
+          <slot />
+        </main>
+      ) : (
+        <>
+          <header class="ust">
+            <button type="button" class="menu-dugme" aria-expanded="false" aria-controls="yan">Menü</button>
+            <a href="/yonetim/" class="ust-logo"><img src="/logo-acik.png" alt="TinnitusLab" width="356" height="96" /></a>
+            <a class="ust-site" href="/" target="_blank" rel="noopener">Siteyi görüntüle</a>
+          </header>
+          <aside class="yan" id="yan">
+            <a href="/yonetim/" class="yan-logo"><img src="/logo-acik.png" alt="TinnitusLab" width="356" height="96" /></a>
+            <nav aria-label="Yönetim menüsü">
+              {menu.map((g) => (
+                <div class="yan-grup">
+                  {g.baslik && <p>{g.baslik}</p>}
+                  {g.ogeler.map((m) => (
+                    <a href={m.yol} aria-current={aktif(m) ? 'page' : undefined}>
+                      {m.ad}
+                      {m.rozet > 0 && <span class="sayac">{m.rozet}</span>}
+                    </a>
+                  ))}
+                </div>
+              ))}
+            </nav>
+            <div class="yan-alt">
+              <a href="/" target="_blank" rel="noopener">Siteyi görüntüle</a>
+              <form method="post" action="/yonetim/cikis/"><button type="submit">Çıkış yap</button></form>
+              {yonetici && <p>{yonetici.eposta}</p>}
+            </div>
+          </aside>
+          <main class="ana">
+            {onizleme && (
+              <p class="uyari-bant">
+                <strong>Önizleme:</strong> Bu panel deneme amaçlıdır. Burada yaptığınız değişiklikler kalıcı değildir; bir süre sonra kendiliğinden sıfırlanır.
+              </p>
+            )}
+            <slot />
+          </main>
+          <script is:inline>
+            (() => {
+              const d = document.querySelector('.menu-dugme');
+              const y = document.getElementById('yan');
+              d.addEventListener('click', () => {
+                const acik = y.classList.toggle('acik');
+                d.setAttribute('aria-expanded', String(acik));
+                d.textContent = acik ? 'Kapat' : 'Menü';
+              });
+              // Kaydedildi bildirimi birkaç saniye sonra kaybolur
+              const b = document.querySelector('.bildiri[data-gecici]');
+              if (b) setTimeout(() => b.classList.add('gitti'), 4500);
+            })();
+          </script>
+        </>
+      )
+    }
+  </body>
+</html>

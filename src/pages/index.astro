@@ -1,12 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
-import sssVeri from '../data/sss.json';
-import { site, u, bilgiYazilari, notlar, tarih, isoTarih } from '../lib/site.js';
-const sss = Array.isArray(sssVeri) ? sssVeri : [];
+import Kart from '../components/Kart.astro';
+import { belgeler, belge, yorumlar, yorumSayilari, GUNCEL_TURLERI } from '../lib/veri.js';
+import { kisaAd } from '../lib/metin.js';
 
-const bilgi = bilgiYazilari().slice(0, 6);
-const yazilar = notlar().slice(0, 3);
+const site = Astro.locals.site;
+const sayi = Astro.locals.sayi;
+const u = (p) => p;
+const [bilgiTum, guncel, sssTum, soruSayfasi] = await Promise.all([
+  belgeler('bilgi'),
+  belgeler(GUNCEL_TURLERI, { sinir: 3 }),
+  belgeler('sss', { sinir: 5 }),
+  belge('sayfa', 'soru-sor'),
+]);
+const bilgi = bilgiTum.slice(0, 6);
+const sss = sssTum.map((s) => ({ soru: s.baslik, yanit: s.ozet }));
+const yorumSayisi = await yorumSayilari(guncel.map((g) => g.id));
+const sorular = soruSayfasi ? (await yorumlar(soruSayfasi.id)).filter((y) => y.yanit).slice(-2).reverse() : [];
 const uzman = site.uzman;
+const adGoster = (ad) => (site.yorum.tamAd ? ad : kisaAd(ad));
 
 // Dalga: solda düzensiz, sağa doğru sakinleşen çizgi.
 let s = 11;
@@ -29,7 +41,7 @@ const halkalar = [60, 100, 140, 180, 220];
         <p class="lead">{site.anaSayfa.giris}</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href={u('/on-degerlendirme/')}>Belirtilerinizi değerlendirin</a>
-          <a class="btn btn-ghost" href={u('/bilgi-merkezi/')}>Bilgi Merkezi'ni inceleyin</a>
+          <a class="btn btn-ghost" href="/soru-sor/">Sorunuzu sorun</a>
         </div>
       </div>
       <svg class="hero-art" viewBox="0 0 480 480" aria-hidden="true">
@@ -40,13 +52,15 @@ const halkalar = [60, 100, 140, 180, 220];
           ))
         }
         <polyline
+          class="hero-cizgi"
+          pathLength="1"
           points={noktalar}
           fill="none"
           stroke="var(--ink)"
           stroke-width="3.5"
           stroke-linecap="round"
           stroke-linejoin="round"></polyline>
-        <circle cx="450" cy="240" r="9" fill="var(--accent)"></circle>
+        <circle class="hero-nokta" cx="450" cy="240" r="9" fill="var(--accent)"></circle>
       </svg>
     </div>
   </section>
@@ -60,7 +74,7 @@ const halkalar = [60, 100, 140, 180, 220];
             <h2>{uzman.ad}</h2>
             <p>{uzman.kisaOzgecmis}</p>
           </div>
-          <a class="btn btn-ghost" href={u('/hakkimizda/#akademik-calismalar')}>Akademik çalışmalar</a>
+          <a class="btn btn-ghost" href="/arastirma/#yayinlar">Yayınlar</a>
         </div>
       </section>
     )
@@ -125,6 +139,41 @@ const halkalar = [60, 100, 140, 180, 220];
 
   <section class="section">
     <div class="wrap">
+      <div class="soru-bant" data-belir>
+        <div>
+          <h2>Aklınıza takılanı sorun</h2>
+          <p>
+            Kulak çınlaması, ses hassasiyeti ve mizofoni hakkındaki sorularınızı yazın. Yanıtlar, aynı soruyu merak eden
+            herkesin yararlanabilmesi için sayfada yayımlanır.
+          </p>
+          <p style="margin:1.5rem 0 0"><a class="btn btn-primary" href="/soru-sor/">Soru sorun</a></p>
+        </div>
+        {
+          sorular.length > 0 ? (
+            <ul class="soru-ornek">
+              {sorular.map((y) => (
+                <li>
+                  <a href={`/soru-sor/#yorum-${y.id}`}>
+                    <strong>{y.metin.length > 120 ? y.metin.slice(0, 117).trimEnd() + '…' : y.metin}</strong>
+                    <span>{adGoster(y.ad)} sordu, {uzman.ad || site.ad} yanıtladı</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul class="soru-adim">
+              <li><strong>Sorunuzu yazın.</strong> Adınız ve e-posta adresiniz yeterli; e-posta adresiniz yayımlanmaz.</li>
+              <li><strong>Yanıtı sayfada okuyun.</strong> Sorular alanında doktorası olan bir odyolog tarafından yanıtlanır.</li>
+              <li><strong>Başkaları da yararlansın.</strong> Aynı soruyu merak edenler yanıtı burada bulur.</li>
+            </ul>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-mist">
+    <div class="wrap">
       <div class="assess">
         <div>
           <h2>Belirtileriniz hangi durumla örtüşüyor?</h2>
@@ -158,7 +207,7 @@ const halkalar = [60, 100, 140, 180, 220];
     </div>
   </section>
 
-  <section class="section section-mist">
+  <section class="section">
     <div class="wrap">
       <div class="section-head">
         <h2>Bilgi Merkezi</h2>
@@ -226,35 +275,48 @@ const halkalar = [60, 100, 140, 180, 220];
   </section>
 
   {
-    yazilar.length > 0 && (
+    guncel.length > 0 && (
       <section class="section">
         <div class="wrap">
           <div class="section-head">
-            <h2>Yazılarımız</h2>
-            <p>Kulak çınlaması ve ses toleransı alanındaki güncel gelişmeleri ve gündelik yaşama ilişkin önerileri ele alan yazılar.</p>
+            <h2>Güncel</h2>
+            <p>Yeni yazılar, alandaki gelişmeler ve TinnitusLab’den duyurular.</p>
           </div>
-          <div class="posts">
-            {yazilar.map((y) => (
-              <a class="post-link" href={u(`/yazilar/${y.slug}/`)}>
-                <time datetime={isoTarih(y.tarih)}>{tarih(y.tarih)}</time>
-                <div>
-                  <h3>{y.baslik}</h3>
-                  <p>{y.ozet}</p>
-                </div>
-              </a>
-            ))}
+          <div class="kartlar" data-belir>
+            {guncel.map((g) => <Kart belge={g} yorumSayisi={yorumSayisi[g.id] ?? 0} />)}
           </div>
-          <p style="margin-top:2rem"><a class="btn btn-ghost" href={u('/yazilar/')}>Tüm yazılar</a></p>
+          <p style="margin-top:2rem"><a class="btn btn-ghost" href="/yazilar/">Tümünü görün</a></p>
         </div>
       </section>
     )
   }
 
+  <section class="section section-mist">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Araştırmaya katkı</h2>
+        <p>Kulak çınlaması hakkında bilinenler, araştırmacıların ve gönüllü katılımcıların emeğiyle artıyor.</p>
+      </div>
+      <div class="ikili" data-belir>
+        <a class="ikili-kart" href="/arastirma/is-birligi/">
+          <h3>Araştırmacılar için</h3>
+          <p>Tinnitus, hiperakuzi ve mizofoni üzerine çalışan araştırmacılarla ortak çalışmalara ve uluslararası projelere açığız.</p>
+          <span class="more">İş birliği olanakları</span>
+        </a>
+        <a class="ikili-kart" href="/arastirma/gonullu-katilim/">
+          <h3>Gönüllü katılım</h3>
+          <p>Etik kurul onayı alınmış çalışmalara gönüllü olarak katılabilirsiniz. Açık çağrılar bu sayfada duyurulur.</p>
+          <span class="more">{(sayi.cagri ?? 0) > 0 ? 'Açık çağrıları görün' : 'Nasıl işliyor?'}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <section class="section closing">
     <div class="wrap">
       <div>
-        <h2>Görüş ve sorularınız</h2>
-        <p>İçeriklere ilişkin görüş, soru ve önerilerinizi iletişim sayfası üzerinden bize ulaştırabilirsiniz.</p>
+        <h2>Bize yazın</h2>
+        <p>Herkese açık paylaşmak istemediğiniz görüş ve önerilerinizi iletişim sayfasından iletebilirsiniz.</p>
       </div>
       <a class="btn btn-primary" href={u('/iletisim/')}>İletişime geçin</a>
     </div>

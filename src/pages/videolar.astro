@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import { belgeler } from '../lib/veri.js';
+import { youtubeKimlik } from '../lib/metin.js';
+
+const videolar = (await belgeler('video')).map((v) => ({ ...v, kimlik: youtubeKimlik(v.ek.adres) })).filter((v) => v.kimlik);
+const konular = ['Tinnitus', 'Hiperakuzi', 'Mizofoni', 'Genel'];
+const gruplar = konular.map((k) => ({ ad: k, liste: videolar.filter((v) => (konular.includes(v.ek.konu) ? v.ek.konu : 'Genel') === k) })).filter((g) => g.liste.length);
+---
+
+<Base baslik="Videolar" aciklama="Kulak çınlaması, ses hassasiyeti ve mizofoni hakkında bilgilendirme videoları.">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Videolar</h1>
+      <p>Kulak çınlaması, ses hassasiyeti ve mizofoni hakkında kısa bilgilendirme videoları.</p>
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap">
+      {videolar.length === 0 && <p class="bos">Henüz video eklenmedi. Yeni videolar bu sayfada yayımlanacak.</p>}
+      {
+        gruplar.map((g, i) => (
+          <div style={i > 0 ? 'margin-top:3.5rem' : undefined}>
+            {gruplar.length > 1 && <div class="section-head" style="margin-bottom:1.5rem"><h2>{g.ad}</h2></div>}
+            <div class="kartlar">
+              {g.liste.map((v) => (
+                <article class="kart video" data-video={v.kimlik}>
+                  <button type="button" class="kart-gorsel" aria-label={`Videoyu oynat: ${v.baslik}`}>
+                    <img src={`https://i.ytimg.com/vi/${v.kimlik}/hqdefault.jpg`} alt="" loading="lazy" />
+                    <span class="oynat" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+                    </span>
+                  </button>
+                  <div class="kart-govde">
+                    <h3>{v.baslik}</h3>
+                    {v.ozet && <p>{v.ozet}</p>}
+                    <p class="kart-alt"><a href={`https://www.youtube.com/watch?v=${v.kimlik}`} rel="noopener" target="_blank">YouTube’da izleyin</a></p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+      {videolar.length > 0 && <p class="meta" style="margin-top:2.5rem">Videolar YouTube üzerinden oynatılır. Oynat düğmesine bastığınızda YouTube tarayıcınıza çerez yerleştirebilir.</p>}
+    </div>
+  </section>
+  <script is:inline>
+    document.querySelectorAll('.kart.video').forEach((k) => {
+      k.querySelector('button').addEventListener('click', (olay) => {
+        const c = document.createElement('iframe');
+        c.src = `https://www.youtube-nocookie.com/embed/${k.dataset.video}?autoplay=1&rel=0`;
+        c.title = k.querySelector('h3').textContent;
+        c.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+        c.allowFullscreen = true;
+        const kutu = document.createElement('div');
+        kutu.className = 'kart-gorsel';
+        kutu.append(c);
+        olay.currentTarget.replaceWith(kutu);
+      });
+    });
+  </script>
+</Base>

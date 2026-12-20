@@ -1,0 +1,51 @@
+---
+// Kapak görseli olmayan içerikler için başlığa özgü, sitenin renklerinde bir kapak çizer.
+const { tohum = '', sinif = '' } = Astro.props;
+let s = 7;
+for (const k of String(tohum)) s = (s * 31 + k.codePointAt(0)) % 2147483647;
+const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const sema = [
+  { zemin: 'var(--soft)', cizgi: 'var(--ink)', ikincil: 'var(--primary)', nokta: 'var(--accent)' },
+  { zemin: 'var(--ink)', cizgi: '#ffffff', ikincil: '#8f81e6', nokta: 'var(--accent)' },
+  { zemin: 'var(--accent-soft)', cizgi: 'var(--primary-dark)', ikincil: 'var(--accent)', nokta: 'var(--ink)' },
+][Math.floor(rnd() * 3)];
+const desen = Math.floor(rnd() * 3);
+const N = 70;
+const dalga = (genlik, faz, ters) =>
+  Array.from({ length: N }, (_, i) => {
+    const t = i / (N - 1);
+    const zarf = Math.pow(ters ? t : 1 - t, 1.6);
+    const y = 90 + Math.sin(i * (0.55 + faz)) * (6 + zarf * genlik * (0.45 + rnd() * 0.55));
+    return `${(20 + t * 280).toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+const cubuklar = Array.from({ length: 32 }, (_, i) => {
+  const k = Math.abs(Math.sin(i * (0.35 + rnd() * 0.08) + rnd()));
+  return { x: 24 + i * 8.6, h: 10 + k * 110, o: 0.35 + k * 0.65 };
+});
+const merkez = { x: 90 + rnd() * 140, y: 60 + rnd() * 60 };
+---
+
+<svg class:list={['kapak', sinif]} viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="320" height="180" fill={sema.zemin}></rect>
+  {
+    desen === 0 && (
+      <>
+        <polyline points={dalga(58, 0.3, false)} fill="none" stroke={sema.ikincil} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />
+        <polyline points={dalga(46, 0, false)} fill="none" stroke={sema.cizgi} stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="304" cy="90" r="5" fill={sema.nokta} />
+      </>
+    )
+  }
+  {
+    desen === 1 && (
+      <>
+        {[22, 44, 66, 88, 110, 132].map((r, i) => (
+          <circle cx={merkez.x} cy={merkez.y} r={r} fill="none" stroke={i % 2 ? sema.ikincil : sema.cizgi} stroke-width="1.6" opacity={0.75 - i * 0.1} />
+        ))}
+        <circle cx={merkez.x} cy={merkez.y} r="6" fill={sema.nokta} />
+      </>
+    )
+  }
+  {desen === 2 && cubuklar.map((c) => <rect x={c.x} y={90 - c.h / 2} width="4.4" height={c.h} rx="2.2" fill={sema.cizgi} opacity={c.o} />)}
+  {desen === 2 && <circle cx="300" cy="28" r="6" fill={sema.nokta} />}
+</svg>

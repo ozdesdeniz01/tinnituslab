@@ -1,0 +1,100 @@
+---
+import Yonetim from '../../layouts/Yonetim.astro';
+import { tumYorumlar, yorumDurum, yorumYanitla, yorumSil } from '../../lib/veri.js';
+import { belgeYolu } from '../../lib/turler.js';
+import { tarihSaat } from '../../lib/metin.js';
+
+const goster = Astro.url.searchParams.get('goster') ?? 'tumu';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = Number(form.get('id')) || 0;
+  const islem = form.get('islem');
+  let mesaj = '';
+  if (islem === 'yanitla') {
+    await yorumYanitla(id, String(form.get('yanit') ?? '').replace(/\r/g, '').trim().slice(0, 4000));
+    mesaj = 'yanit';
+  } else if (islem === 'gizle') (await yorumDurum(id, 'gizli')), (mesaj = 'gizlendi');
+  else if (islem === 'yayimla') (await yorumDurum(id, 'yayinda')), (mesaj = 'yayimlandi');
+  else if (islem === 'sil') (await yorumSil(id)), (mesaj = 'silindi');
+  return Astro.redirect(`/yonetim/yorumlar/?goster=${encodeURIComponent(goster)}&oldu=${mesaj}${islem === 'sil' ? '' : `#y${id}`}`);
+}
+const hepsi = await tumYorumlar();
+const sayi = {
+  tumu: hepsi.length,
+  bekleyen: hepsi.filter((y) => y.durum === 'bekliyor' || (y.durum === 'yayinda' && !y.yanit)).length,
+  gizli: hepsi.filter((y) => y.durum === 'gizli').length,
+};
+const liste = hepsi.filter((y) => (goster === 'bekleyen' ? y.durum === 'bekliyor' || (y.durum === 'yayinda' && !y.yanit) : goster === 'gizli' ? y.durum === 'gizli' : true));
+const oldu = { yanit: 'Yanıtınız yayımlandı.', gizlendi: 'Yorum gizlendi. Sitede artık görünmüyor.', yayimlandi: 'Yorum yayımlandı.', silindi: 'Yorum silindi.' }[Astro.url.searchParams.get('oldu')];
+const sekmeler = [
+  { ad: 'Tümü', deger: 'tumu' },
+  { ad: 'Yanıt bekleyenler', deger: 'bekleyen' },
+  { ad: 'Gizlenenler', deger: 'gizli' },
+];
+---
+
+<Yonetim baslik="Yorumlar ve sorular">
+  <div class="sayfa-ust">
+    <div>
+      <h1>Yorumlar ve sorular</h1>
+      <p>Okurların yazdıkları burada toplanır. Yanıtlayabilir, uygunsuz olanı gizleyebilir veya silebilirsiniz.</p>
+    </div>
+  </div>
+  {oldu && <p class="bildiri tamam" role="status" data-gecici>{oldu}</p>}
+  <nav class="sekme" aria-label="Süzgeç">
+    {sekmeler.map((s) => <a href={`/yonetim/yorumlar/?goster=${s.deger}`} aria-current={goster === s.deger ? 'page' : undefined}>{s.ad} <span>{sayi[s.deger]}</span></a>)}
+  </nav>
+
+  {liste.length === 0 && <div class="kutu bos-kutu"><p>{goster === 'bekleyen' ? 'Yanıt bekleyen yorum yok. Hepsi yanıtlanmış.' : goster === 'gizli' ? 'Gizlenmiş yorum yok.' : 'Henüz yorum yok. Okurlar yazdıkça burada görünecek.'}</p></div>}
+
+  <div class="yorum-yigin">
+    {liste.map((y) => (
+      <article class:list={['kutu yorum-kutu', { soluk: y.durum === 'gizli' }]} id={`y${y.id}`}>
+        <header>
+          <div>
+            <strong>{y.ad}</strong>
+            <a href={`mailto:${y.eposta}`}>{y.eposta}</a>
+          </div>
+          <div class="etiketler">
+            {y.durum === 'gizli' && <span class="etiket gri">Gizli</span>}
+            {y.durum === 'bekliyor' && <span class="etiket sari">Onay bekliyor</span>}
+            {y.durum === 'yayinda' && !y.yanit && <span class="etiket sari">Yanıt bekliyor</span>}
+            {y.yanit && <span class="etiket yesil">Yanıtlandı</span>}
+          </div>
+        </header>
+        <p class="yorum-yer">{tarihSaat(y.tarih)} · <a href={`${belgeYolu({ tur: y.belge_tur, slug: y.belge_slug })}#yorum-${y.id}`} target="_blank" rel="noopener">{y.belge_baslik}</a></p>
+        <p class="yorum-metin">{y.metin}</p>
+        {y.yanit && <div class="yanit-kutu"><strong>Yanıtınız</strong><p class="yorum-metin">{y.yanit}</p></div>}
+
+        <details class="yanitla" open={!y.yanit && y.durum === 'yayinda' && goster === 'bekleyen'}>
+          <summary class="dugme">{y.yanit ? 'Yanıtı düzenle' : 'Yanıtla'}</summary>
+          <form method="post" class="alanlar">
+            <input type="hidden" name="id" value={y.id} />
+            <input type="hidden" name="islem" value="yanitla" />
+            <label>
+              Yanıtınız
+              <textarea name="yanit" rows="4" maxlength="4000">{y.yanit}</textarea>
+              <small>Yanıtınız yorumun altında, adınızla birlikte herkese açık yayımlanır. Boş bırakıp kaydederseniz yanıt kaldırılır.</small>
+            </label>
+            <div><button class="dugme birincil" type="submit">Yanıtı yayımla</button></div>
+          </form>
+        </details>
+
+        <footer>
+          <form method="post">
+            <input type="hidden" name="id" value={y.id} />
+            {y.durum === 'yayinda' ? <button class="dugme" name="islem" value="gizle" type="submit">Gizle</button> : <button class="dugme" name="islem" value="yayimla" type="submit">Yayımla</button>}
+          </form>
+          <details class="sil-onay">
+            <summary class="dugme tehlike-yazi">Sil</summary>
+            <form method="post">
+              <input type="hidden" name="id" value={y.id} />
+              <span>Bu yorum kalıcı olarak silinsin mi?</span>
+              <button class="dugme tehlike" name="islem" value="sil" type="submit">Evet, sil</button>
+            </form>
+          </details>
+        </footer>
+      </article>
+    ))}
+  </div>
+</Yonetim>

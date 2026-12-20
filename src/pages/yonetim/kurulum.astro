@@ -1,0 +1,47 @@
+---
+// İlk kurulum: yönetici hesabını site sahibi kendi belirlediği parolayla oluşturur.
+import Yonetim from '../../layouts/Yonetim.astro';
+import { yoneticiVarMi, yoneticiOlustur, oturumAc } from '../../lib/oturum.js';
+import { onizlemeAcik } from '../../lib/db.js';
+import { timingSafeEqual } from 'node:crypto';
+
+if (await yoneticiVarMi()) return Astro.redirect('/yonetim/giris/');
+const onizleme = await onizlemeAcik();
+const kod = process.env.KURULUM_KODU || '';
+const kodGerekli = !onizleme;
+let hata = '';
+let eposta = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  eposta = String(form.get('eposta') ?? '').trim().toLowerCase().slice(0, 160);
+  const parola = String(form.get('parola') ?? '');
+  const girilen = String(form.get('kod') ?? '').trim();
+  const kodDogru = kod.length >= 8 && girilen.length === kod.length && timingSafeEqual(Buffer.from(girilen), Buffer.from(kod));
+  if (kodGerekli && !kodDogru) hata = 'Kurulum kodu hatalı.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(eposta)) hata = 'E-posta adresi geçerli görünmüyor.';
+  else if (parola.length < 10) hata = 'Parola en az 10 karakter olmalıdır.';
+  else if (parola !== String(form.get('parola2') ?? '')) hata = 'İki parola birbirini tutmuyor.';
+  else if (await yoneticiVarMi()) return Astro.redirect('/yonetim/giris/');
+  else {
+    const id = await yoneticiOlustur(eposta, parola);
+    await oturumAc(Astro, id);
+    return Astro.redirect('/yonetim/?hosgeldiniz=1');
+  }
+}
+---
+
+<Yonetim baslik="Kurulum" acik>
+  <div class="giris-kutu">
+    <h1>Yönetici hesabını oluşturun</h1>
+    <p>Bu adım yalnızca bir kez yapılır. Belirleyeceğiniz e-posta adresi ve parolayla panele giriş yapacaksınız.</p>
+    {kodGerekli && !kod && <p class="bildiri hata" role="alert">Kurulum kodu tanımlanmamış. Hesap oluşturulabilmesi için sunucuda KURULUM_KODU değerinin ayarlanması gerekir.</p>}
+    <form method="post" class="alanlar">
+      {hata && <p class="bildiri hata" role="alert">{hata}</p>}
+      {kodGerekli && <label>Kurulum kodu<input type="text" name="kod" required autocomplete="off" /><small>Size ayrıca iletilen tek kullanımlık kod.</small></label>}
+      <label>E-posta adresiniz<input type="email" name="eposta" required autocomplete="username" value={eposta} /></label>
+      <label>Parola<input type="password" name="parola" required minlength="10" autocomplete="new-password" /><small>En az 10 karakter. Başka yerde kullanmadığınız bir parola seçiniz.</small></label>
+      <label>Parola (yeniden)<input type="password" name="parola2" required minlength="10" autocomplete="new-password" /></label>
+      <button class="dugme birincil buyuk" type="submit">Hesabı oluştur</button>
+    </form>
+  </div>
+</Yonetim>

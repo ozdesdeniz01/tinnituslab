@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import Basvuru from '../../components/Basvuru.astro';
+import { basvuruIsle } from '../../lib/gonder.js';
+
+const uzman = Astro.locals.site.uzman;
+const alanlar = {
+  kurum: { etiket: 'Kurumunuz / Institution', sinir: 160, zorunlu: true },
+  alan: { etiket: 'Çalışma alanınız / Research area', sinir: 160 },
+  mesaj: { etiket: 'Önerdiğiniz iş birliği / Proposed collaboration', uzun: true, sinir: 3000, zorunlu: true, enAz: 20 },
+};
+let sonuc = null;
+if (Astro.request.method === 'POST') {
+  sonuc = await basvuruIsle(Astro, 'isbirligi', alanlar);
+  if (sonuc.tamam) return Astro.redirect('/arastirma/is-birligi/?gonderildi=1#form');
+}
+const gonderildi = Astro.url.searchParams.has('gonderildi');
+---
+
+<Base baslik="Araştırmacılar için" aciklama="Tinnitus, hiperakuzi ve mizofoni araştırmalarında iş birliği ve uluslararası proje ortaklığı. Research collaboration on tinnitus, hyperacusis and misophonia.">
+  <div class="page-head">
+    <div class="wrap">
+      <p class="meta" style="font-size:1rem;margin-bottom:.6rem"><a href="/arastirma/">Araştırma</a> · <a href="#english" lang="en">English</a></p>
+      <h1>Araştırmacılar için</h1>
+      <p>Tinnitus, hiperakuzi ve mizofoni üzerine çalışan araştırmacılarla ortak çalışmalara ve uluslararası projelere açığız.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap contact">
+      <div>
+        <h2>Birlikte neler yapabiliriz?</h2>
+        <ul class="madde">
+          <li><strong>Ortak araştırma:</strong> Tinnitus, hiperakuzi ve mizofoninin değerlendirilmesi ve yönetimi üzerine klinik çalışmalar.</li>
+          <li><strong>Çok merkezli çalışmalar:</strong> Türkiye’den veri toplama ve katılımcıya ulaşma desteği.</li>
+          <li><strong>Ölçek uyarlama:</strong> Ölçeklerin Türkçeye uyarlanması, geçerlik ve güvenirlik çalışmaları.</li>
+          <li><strong>Proje ortaklığı:</strong> Ulusal ve uluslararası fon çağrılarına ortak başvuru.</li>
+        </ul>
+        <p>Çalışma alanımız ve yayınlarımız için <a href="/arastirma/#yayinlar">yayın listesine</a> bakabilirsiniz.</p>
+
+        <div lang="en" id="english" class="ingilizce" style="scroll-margin-top:6rem">
+          <h2>For researchers</h2>
+          <p>
+            TinnitusLab is a Turkish-language information platform on tinnitus, hyperacusis and misophonia{uzman.ad && <>, led by {uzman.ad}, an audiologist with a doctorate in audiology</>}. We welcome collaboration with researchers working in these fields.
+          </p>
+          <ul class="madde">
+            <li><strong>Joint studies</strong> on the assessment and management of tinnitus, hyperacusis and misophonia.</li>
+            <li><strong>Multi-centre projects:</strong> data collection and participant recruitment in Türkiye.</li>
+            <li><strong>Questionnaire adaptation:</strong> Turkish translation, validity and reliability studies.</li>
+            <li><strong>Grant partnerships</strong> for national and international funding calls.</li>
+          </ul>
+          <p>Please use the form to tell us about your proposal; you may write in English. See our <a href="/arastirma/#yayinlar">publications</a>.</p>
+        </div>
+      </div>
+      <div>
+        {gonderildi && <p class="bildirim tamam" role="status" id="form">Başvurunuz bize ulaştı; en kısa sürede dönüş yapacağız. / Thank you, we have received your message.</p>}
+        {!gonderildi && <Basvuru alanlar={alanlar} sonuc={sonuc} gonder="Gönder / Send" dil="en" />}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import Paylas from '../../components/Paylas.astro';
+import Yorumlar from '../../components/Yorumlar.astro';
+import Kapak from '../../components/Kapak.astro';
+import Kart from '../../components/Kart.astro';
+import { belge, belgeler } from '../../lib/veri.js';
+import { yorumIsle } from '../../lib/gonder.js';
+import { GUNCEL_BOLUMLERI, TURLER } from '../../lib/turler.js';
+import { tarih, isoTarih, dosyaYolu, okumaSuresi } from '../../lib/metin.js';
+import { paylasimGorseli } from '../../lib/site.js';
+
+const tur = GUNCEL_BOLUMLERI[Astro.params.bolum];
+const yazi = tur && (await belge(tur, Astro.params.slug));
+if (!yazi) return Astro.rewrite('/404/');
+
+let sonuc = null;
+if (Astro.request.method === 'POST') {
+  sonuc = await yorumIsle(Astro, yazi);
+  if (sonuc.tamam) return Astro.redirect(`${Astro.url.pathname}?yorum=${sonuc.durum}#yorumlar`);
+}
+const site = Astro.locals.site;
+const t = TURLER[tur];
+const kapak = dosyaYolu(yazi.kapak);
+const digerleri = (await belgeler(tur, { sinir: 4 })).filter((b) => b.id !== yazi.id).slice(0, 3);
+const veri = {
+  '@context': 'https://schema.org',
+  '@type': tur === 'haber' ? 'NewsArticle' : 'Article',
+  headline: yazi.baslik,
+  description: yazi.ozet,
+  inLanguage: 'tr',
+  ...(isoTarih(yazi.tarih) ? { datePublished: isoTarih(yazi.tarih) } : {}),
+  dateModified: isoTarih(yazi.guncelleme),
+  ...(site.uzman.ad ? { author: { '@type': 'Person', name: site.uzman.ad } } : {}),
+  publisher: { '@type': 'Organization', name: site.ad },
+};
+---
+
+<Base baslik={yazi.baslik} aciklama={yazi.ozet || undefined} gorsel={paylasimGorseli(yazi.slug, kapak)} tur="article" yapisalVeri={veri}>
+  <div class="page-head">
+    <div class="wrap">
+      <p class="meta" style="font-size:1rem;margin-bottom:.6rem">
+        <a href={t.kok}>{t.cogul}</a>{tarih(yazi.tarih) && <>, <time datetime={isoTarih(yazi.tarih)}>{tarih(yazi.tarih)}</time></>}
+        {tur === 'yazi' && <>, yaklaşık {okumaSuresi(yazi.govde)} dakikalık okuma</>}
+      </p>
+      <h1>{yazi.baslik}</h1>
+      {yazi.ozet && <p>{yazi.ozet}</p>}
+    </div>
+  </div>
+  <section class="section">
+    <div class="wrap dar">
+      <figure class="cover">
+        {kapak ? <img src={kapak} alt={yazi.ek.kapakAciklama ?? ''} /> : <Kapak tohum={yazi.slug} />}
+        {kapak && yazi.ek.kapakAciklama && <figcaption>{yazi.ek.kapakAciklama}</figcaption>}
+      </figure>
+      <div class="prose" set:html={yazi.govde} />
+      <Paylas baslik={yazi.baslik} />
+      <div class="disclaimer">
+        <p>
+          Bu yazı genel bilgilendirme amacıyla hazırlanmıştır; tanı veya tedavi önerisi niteliği taşımaz. Şikâyetleriniz
+          için hekime başvurunuz.
+        </p>
+      </div>
+      <Yorumlar belge={yazi} sonuc={sonuc} />
+    </div>
+  </section>
+  {
+    digerleri.length > 0 && (
+      <section class="section section-mist">
+        <div class="wrap">
+          <div class="section-head"><h2>Diğer {t.cogul.toLocaleLowerCase('tr-TR')}</h2></div>
+          <div class="kartlar">{digerleri.map((b) => <Kart belge={b} etiket={false} />)}</div>
+        </div>
+      </section>
+    )
+  }
+</Base>

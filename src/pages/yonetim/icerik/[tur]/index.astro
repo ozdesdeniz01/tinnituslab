@@ -1,0 +1,66 @@
+---
+import Yonetim from '../../../../layouts/Yonetim.astro';
+import { belgeler } from '../../../../lib/veri.js';
+import { TURLER, belgeYolu } from '../../../../lib/turler.js';
+import { tarih } from '../../../../lib/metin.js';
+
+const tur = Astro.params.tur;
+const t = TURLER[tur];
+if (!t) return Astro.redirect('/yonetim/');
+const liste = await belgeler(tur, { tumu: true });
+const oldu = { silindi: `${t.ad} silindi.` }[Astro.url.searchParams.get('oldu')];
+const aciklama = {
+  yazi: 'Bir konuyu ayrıntısıyla ele aldığınız yazılar. Sitede “Yazılar” bölümünde görünür.',
+  haber: 'Alandaki araştırmalardan ve gelişmelerden kısa haberler.',
+  duyuru: 'Okurlarınıza duyurmak istedikleriniz: yenilikler, etkinlikler, çağrılar.',
+  video: 'YouTube’daki bilgilendirme videoları. İlk videoyu eklediğinizde sitede “Videolar” sayfası açılır.',
+  bilgi: 'Bilgi Merkezi’ndeki kalıcı başvuru yazıları.',
+  sss: 'Sık sorulan sorular ve kısa yanıtları.',
+  terim: 'Sözlükteki terimler ve tanımları.',
+  yayin: 'Hakemli dergilerde yayımlanmış makaleler. Araştırma sayfasında listelenir.',
+  calisma: 'Üzerinde çalıştığınız araştırmalar. Yalnızca kamuya açıklanabilir olanları ekleyiniz.',
+  cagri: 'Gönüllü katılımcı aradığınız, etik kurul onayı alınmış çalışmalar.',
+}[tur];
+const ikincil = (b) =>
+  ({
+    yayin: [b.ek.dergi, b.ek.yil].filter(Boolean).join(', '),
+    video: b.ek.konu,
+    calisma: b.ek.durum,
+    bilgi: b.ek.grup,
+  })[tur] ?? '';
+---
+
+<Yonetim baslik={t.cogul}>
+  <div class="sayfa-ust">
+    <div>
+      <h1>{t.cogul}</h1>
+      <p>{aciklama}</p>
+    </div>
+    <a class="dugme birincil buyuk" href={`/yonetim/icerik/${tur}/yeni/`}>+ Yeni {t.ad.toLocaleLowerCase('tr-TR')} ekle</a>
+  </div>
+  {oldu && <p class="bildiri tamam" role="status" data-gecici>{oldu}</p>}
+  {
+    liste.length === 0 ? (
+      <div class="kutu bos-kutu">
+        <p>Henüz {t.ad.toLocaleLowerCase('tr-TR')} eklenmedi.</p>
+        <a class="dugme birincil" href={`/yonetim/icerik/${tur}/yeni/`}>İlkini ekleyin</a>
+      </div>
+    ) : (
+      <ul class="kutu satirlar">
+        {liste.map((b) => (
+          <li>
+            <a class="satir-ana" href={`/yonetim/icerik/${tur}/${b.id}/`}>
+              <strong>{b.baslik || '(başlıksız)'}</strong>
+              <small>{[tarih(b.tarih), ikincil(b)].filter(Boolean).join(' · ')}</small>
+            </a>
+            <span class:list={['etiket', b.yayinda ? 'yesil' : 'gri']}>{b.yayinda ? 'Yayında' : 'Taslak'}</span>
+            <span class="satir-islem">
+              {b.yayinda && <a href={belgeYolu(b)} target="_blank" rel="noopener">Sitede gör</a>}
+              <a class="dugme" href={`/yonetim/icerik/${tur}/${b.id}/`}>Düzenle</a>
+            </span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Yonetim>

@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import Basvuru from '../../components/Basvuru.astro';
+import { belgeler } from '../../lib/veri.js';
+import { basvuruIsle } from '../../lib/gonder.js';
+import { tarih, bugun } from '../../lib/metin.js';
+
+const cagrilar = (await belgeler('cagri')).filter((c) => !c.ek.sonTarih || c.ek.sonTarih >= bugun());
+const alanlar = {
+  calisma: { etiket: 'Katılmak istediğiniz çalışma', secenekler: cagrilar.map((c) => c.baslik) },
+  telefon: { etiket: 'Telefon numaranız (isteğe bağlı)', sinir: 30 },
+};
+let sonuc = null;
+if (Astro.request.method === 'POST' && cagrilar.length > 0) {
+  sonuc = await basvuruIsle(Astro, 'gonullu', alanlar);
+  if (sonuc.tamam) return Astro.redirect('/arastirma/gonullu-katilim/?gonderildi=1#form');
+}
+const gonderildi = Astro.url.searchParams.has('gonderildi');
+---
+
+<Base baslik="Gönüllü katılım" aciklama="Etik kurul onayı alınmış tinnitus, hiperakuzi ve mizofoni araştırmalarına gönüllü katılım.">
+  <div class="page-head">
+    <div class="wrap">
+      <p class="meta" style="font-size:1rem;margin-bottom:.6rem"><a href="/arastirma/">Araştırma</a></p>
+      <h1>Gönüllü katılım</h1>
+      <p>
+        Kulak çınlaması ve ses hassasiyeti hakkında bugün bildiklerimizin tümü, araştırmalara katılan gönüllüler
+        sayesinde öğrenildi. Siz de katkıda bulunabilirsiniz.
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head" style="margin-bottom:1.75rem"><h2>Açık çağrılar</h2></div>
+      {
+        cagrilar.length === 0 && (
+          <div class="bos-kutu">
+            <h3>Şu anda gönüllü aranan bir çalışma yok</h3>
+            <p>Yeni bir çalışma için katılımcı aramaya başladığımızda çağrıyı bu sayfada ve <a href="/duyurular/">duyurularda</a> yayımlayacağız.</p>
+          </div>
+        )
+      }
+      <div class="calismalar">
+        {cagrilar.map((c) => (
+          <article class="calisma">
+            <h3>{c.baslik}</h3>
+            {c.ozet && <p>{c.ozet}</p>}
+            <dl class="kunye">
+              {c.ek.kimler && <><dt>Kimler katılabilir?</dt><dd>{c.ek.kimler}</dd></>}
+              {c.ek.sure && <><dt>Ne kadar sürer?</dt><dd>{c.ek.sure}</dd></>}
+              {tarih(c.ek.sonTarih) && <><dt>Son başvuru</dt><dd>{tarih(c.ek.sonTarih)}</dd></>}
+              {c.ek.etik && <><dt>Etik kurul onayı</dt><dd>{c.ek.etik}</dd></>}
+            </dl>
+            {c.govde && <div class="prose" set:html={c.govde} />}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-mist">
+    <div class="wrap">
+      <div class="section-head" style="margin-bottom:1.75rem"><h2>Katılım nasıl işler?</h2></div>
+      <div class="rows">
+        <div class="row"><h3>Yalnızca onaylı çalışmalar</h3><p>Bu sayfada yalnızca etik kurul onayı alınmış çalışmalar duyurulur. Onay bilgisi her çağrıda açıkça yazılır.</p></div>
+        <div class="row"><h3>Önce bilgilendirme</h3><p>Başvurunuzdan sonra araştırma ekibi sizinle iletişime geçer; çalışmanın amacını, sizden ne isteneceğini ve olası rahatsızlıkları anlatır. Kararı bunları öğrendikten sonra verirsiniz.</p></div>
+        <div class="row"><h3>Karar sizin</h3><p>Katılım gönüllüdür. Hiçbir gerekçe göstermeden, istediğiniz aşamada çalışmadan ayrılabilirsiniz.</p></div>
+        <div class="row"><h3>Verileriniz</h3><p>Bu sayfadaki form yalnızca size ulaşabilmemiz için adınızı ve iletişim bilginizi alır; sağlık bilgisi istemez. Araştırma verileri, ilgili çalışmanın onam formunda yazan koşullarla toplanır.</p></div>
+      </div>
+    </div>
+  </section>
+
+  {
+    cagrilar.length > 0 && (
+      <section class="section">
+        <div class="wrap dar">
+          <div class="section-head" style="margin-bottom:1.5rem"><h2>Başvuru</h2><p>Bilgilerinizi bırakın, araştırma ekibi sizinle iletişime geçsin.</p></div>
+          {gonderildi && <p class="bildirim tamam" role="status" id="form">Başvurunuz bize ulaştı. Araştırma ekibi sizinle iletişime geçecek.</p>}
+          {!gonderildi && <Basvuru alanlar={alanlar} sonuc={sonuc} gonder="Başvuruyu gönder" not="Bu form bir onam formu değildir; yalnızca sizinle iletişime geçilmesini sağlar." />}
+        </div>
+      </section>
+    )
+  }
+</Base>

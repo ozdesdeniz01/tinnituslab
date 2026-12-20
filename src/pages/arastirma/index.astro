@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import { belgeler } from '../../lib/veri.js';
+const site = Astro.locals.site;
+const [yayinlar, calismalar, cagrilar] = await Promise.all([belgeler('yayin'), belgeler('calisma'), belgeler('cagri')]);
+const { scholar, ad } = site.uzman;
+---
+
+<Base baslik="Araştırma" aciklama="TinnitusLab’in tinnitus, hiperakuzi ve mizofoni alanındaki yayınları, süren çalışmaları ve iş birliği olanakları.">
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Araştırma</h1>
+      <p>
+        Bu sitedeki bilgilerin arkasında araştırma var. Yayınlarımızı, üzerinde çalıştığımız konuları ve birlikte
+        çalışma yollarını burada bulabilirsiniz.
+      </p>
+      <nav class="sekmeler" aria-label="Araştırma bölümleri">
+        <a href="#yayinlar">Yayınlar</a>
+        {calismalar.length > 0 && <a href="#calismalar">Süren çalışmalar</a>}
+        <a href="/arastirma/gonullu-katilim/">Gönüllü katılım</a>
+        <a href="/arastirma/is-birligi/">Araştırmacılar için</a>
+      </nav>
+    </div>
+  </div>
+
+  <section class="section" id="yayinlar" style="scroll-margin-top:5rem">
+    <div class="wrap">
+      <div class="section-head" style="margin-bottom:1.75rem">
+        <h2>Yayınlar</h2>
+        <p>{ad ? `${ad}’in uluslararası hakemli dergilerde yayımlanmış çalışmalarından seçmeler.` : 'Uluslararası hakemli dergilerde yayımlanmış çalışmalar.'}</p>
+      </div>
+      {yayinlar.length === 0 && <p class="bos">Yayın listesi yakında eklenecek.</p>}
+      <ol class="pubs">
+        {yayinlar.map((y) => (
+          <li>
+            <span class="yil">{y.ek.yil}</span>
+            <div>
+              <h3>{y.ek.baglanti ? <a href={y.ek.baglanti} rel="noopener">{y.baslik}</a> : y.baslik}</h3>
+              <p>
+                {y.ek.yazarlar} <em>{y.ek.dergi}</em>{y.ek.ayrinti && `, ${y.ek.ayrinti}`}.
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {scholar && (
+        <p class="meta" style="margin-top:1.25rem">
+          Güncel ve eksiksiz liste için <a href={scholar} rel="noopener">Google Akademik profiline</a> bakınız.
+        </p>
+      )}
+    </div>
+  </section>
+
+  {
+    calismalar.length > 0 && (
+      <section class="section section-mist" id="calismalar" style="scroll-margin-top:5rem">
+        <div class="wrap">
+          <div class="section-head" style="margin-bottom:1.75rem">
+            <h2>Süren çalışmalar</h2>
+            <p>Şu sıralar üzerinde çalıştığımız konular.</p>
+          </div>
+          <div class="calismalar">
+            {calismalar.map((c) => (
+              <article class="calisma">
+                {c.ek.durum && <span class="rozet duz" data-durum={c.ek.durum}>{c.ek.durum}</span>}
+                <h3>{c.baslik}</h3>
+                {c.ozet && <p>{c.ozet}</p>}
+                {(c.ek.kurum || c.ek.ortaklar) && (
+                  <p class="kart-alt">
+                    {c.ek.kurum && <span>{c.ek.kurum}</span>}
+                    {c.ek.ortaklar && <span>Ortaklar: {c.ek.ortaklar}</span>}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="wrap">
+      <div class="ikili">
+        <a class="ikili-kart" href="/arastirma/is-birligi/">
+          <h3>Araştırmacılar için</h3>
+          <p>Ortak çalışma, çok merkezli veri toplama, ölçek uyarlama ve uluslararası proje ortaklıkları için bize yazın.</p>
+          <span class="more">İş birliği olanakları</span>
+        </a>
+        <a class="ikili-kart" href="/arastirma/gonullu-katilim/">
+          <h3>Gönüllü katılım</h3>
+          <p>Etik kurul onayı alınmış çalışmalara gönüllü olarak katılabilirsiniz.</p>
+          <span class="more">{cagrilar.length > 0 ? `${cagrilar.length} açık çağrı` : 'Nasıl işliyor?'}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

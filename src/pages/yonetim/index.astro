@@ -1,0 +1,79 @@
+---
+import Yonetim from '../../layouts/Yonetim.astro';
+import { ozet, tumYorumlar, belgeler, GUNCEL_TURLERI } from '../../lib/veri.js';
+import { belgeYolu, TURLER } from '../../lib/turler.js';
+import { tarihSaat, tarih } from '../../lib/metin.js';
+
+const o = await ozet();
+const yorumlar = (await tumYorumlar()).slice(0, 4);
+const sonIcerik = await belgeler(GUNCEL_TURLERI, { tumu: true, sinir: 4 });
+const hosgeldiniz = Astro.url.searchParams.has('hosgeldiniz');
+const bekleyen = o.yorum.yanitsiz + o.yorum.bekleyen;
+---
+
+<Yonetim baslik="Genel bakış">
+  <div class="sayfa-ust">
+    <div>
+      <h1>Genel bakış</h1>
+      <p>{hosgeldiniz ? 'Hesabınız oluşturuldu. Hoş geldiniz!' : 'Sitenizde neler oluyor, bir bakışta.'}</p>
+    </div>
+  </div>
+
+  <section class="hizli" aria-label="Hızlı işlemler">
+    <a class="hizli-kart" href="/yonetim/icerik/yazi/yeni/"><strong>Yeni yazı</strong><span>Bir konuyu ayrıntısıyla anlatın</span></a>
+    <a class="hizli-kart" href="/yonetim/icerik/haber/yeni/"><strong>Yeni haber</strong><span>Alandaki bir gelişmeyi paylaşın</span></a>
+    <a class="hizli-kart" href="/yonetim/icerik/duyuru/yeni/"><strong>Yeni duyuru</strong><span>Okurlarınıza haber verin</span></a>
+    <a class="hizli-kart" href="/yonetim/icerik/video/yeni/"><strong>Video ekle</strong><span>YouTube bağlantısını yapıştırın</span></a>
+  </section>
+
+  <section class="durumlar">
+    <a class:list={['durum', { dikkat: bekleyen > 0 }]} href="/yonetim/yorumlar/?goster=bekleyen">
+      <strong>{bekleyen}</strong>
+      <span>yanıt bekleyen yorum veya soru</span>
+    </a>
+    <a class:list={['durum', { dikkat: o.basvuru.yeni > 0 }]} href="/yonetim/basvurular/">
+      <strong>{o.basvuru.yeni}</strong>
+      <span>okunmamış başvuru</span>
+    </a>
+    <a class="durum" href="/yonetim/yorumlar/">
+      <strong>{o.yorum.hafta}</strong>
+      <span>son yedi günde gelen yorum</span>
+    </a>
+    <div class="durum">
+      <strong>{o.icerik.yayinda}</strong>
+      <span>yayında içerik{o.icerik.taslak > 0 && `, ${o.icerik.taslak} taslak`}</span>
+    </div>
+  </section>
+
+  <div class="iki-sutun">
+    <section class="kutu">
+      <div class="kutu-ust"><h2>Son yorumlar ve sorular</h2><a href="/yonetim/yorumlar/">Tümü</a></div>
+      {yorumlar.length === 0 && <p class="bos">Henüz yorum yok. Yeni yorumlar burada görünecek.</p>}
+      <ul class="liste">
+        {yorumlar.map((y) => (
+          <li>
+            <a href={`/yonetim/yorumlar/#y${y.id}`}>
+              <strong>{y.ad}</strong>
+              <span class="kisalt">{y.metin}</span>
+              <small>{tarihSaat(y.tarih)} · {y.belge_baslik}{!y.yanit && y.durum === 'yayinda' && ' · yanıt bekliyor'}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section class="kutu">
+      <div class="kutu-ust"><h2>Son eklenenler</h2><a href="/yonetim/icerik/yazi/">Tümü</a></div>
+      {sonIcerik.length === 0 && <p class="bos">Henüz içerik eklenmedi.</p>}
+      <ul class="liste">
+        {sonIcerik.map((b) => (
+          <li>
+            <a href={`/yonetim/icerik/${b.tur}/${b.id}/`}>
+              <strong>{b.baslik}</strong>
+              <small>{TURLER[b.tur].ad} · {tarih(b.tarih) || 'tarihsiz'} · {b.yayinda ? 'yayında' : 'taslak'}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Yonetim>

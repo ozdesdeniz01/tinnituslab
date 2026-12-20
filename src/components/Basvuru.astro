@@ -1,0 +1,43 @@
+---
+// Başvuru formu (iletişim, iş birliği, gönüllü). Alanlar sayfadan verilir.
+const { alanlar, sonuc = null, gonder = 'Gönder', not = '', dil = 'tr' } = Astro.props;
+const deger = sonuc?.deger ?? {};
+const en = dil === 'en';
+---
+
+<form class="form" method="post" action={`${Astro.url.pathname}#form`} id="form">
+  {sonuc?.hata && <p class="bildirim hata" role="alert">{sonuc.hata}</p>}
+  <label>
+    {en ? 'Adınız ve soyadınız / Full name' : 'Adınız ve soyadınız'}
+    <input type="text" name="ad" required minlength="3" maxlength="80" autocomplete="name" value={deger.ad ?? ''} />
+  </label>
+  <label>
+    {en ? 'E-posta adresiniz / E-mail' : 'E-posta adresiniz'}
+    <input type="email" name="eposta" required maxlength="160" autocomplete="email" value={deger.eposta ?? ''} />
+  </label>
+  {
+    Object.entries(alanlar).map(([ad, a]) => (
+      <label>
+        {a.etiket}
+        {a.uzun ? (
+          <textarea name={ad} rows="6" maxlength={a.sinir ?? 300} required={a.zorunlu}>{deger[ad] ?? ''}</textarea>
+        ) : a.secenekler ? (
+          <select name={ad}>
+            {a.secenekler.map((s) => <option selected={deger[ad] === s}>{s}</option>)}
+          </select>
+        ) : (
+          <input type="text" name={ad} maxlength={a.sinir ?? 300} required={a.zorunlu} value={deger[ad] ?? ''} />
+        )}
+        {a.yardim && <small>{a.yardim}</small>}
+      </label>
+    ))
+  }
+  <label class="hp" aria-hidden="true">Bu alanı boş bırakınız <input type="text" name="web" tabindex="-1" autocomplete="off" /></label>
+  <input type="hidden" name="zaman" value={Date.now()} />
+  <label class="check">
+    <input type="checkbox" name="onay" value="evet" required />
+    <span><a href="/kvkk/" target="_blank" rel="noopener">Aydınlatma metnini</a> okudum.{en && ' / I have read the privacy notice.'}</span>
+  </label>
+  {not && <p class="form-not">{not}</p>}
+  <div><button class="btn btn-primary" type="submit">{gonder}</button></div>
+</form>
