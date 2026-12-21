@@ -145,10 +145,7 @@ const veri = {
                     <span>{e.kisaAy}</span>
                   </div>
                   <div class="tk-govde">
-                    <h3>
-                      {noBul[e.id] && <span class="tk-no" aria-hidden="true">{noBul[e.id]}</span>}
-                      {e.baslik}
-                    </h3>
+                    <h3 data-no={noBul[e.id]}>{e.baslik}</h3>
                     <p class="tk-kunye">
                       <span class="tk-tur">{e.tur}</span>
                       <time datetime={e.bas}>{e.aralik}</time>
