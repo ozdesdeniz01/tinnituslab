@@ -3,6 +3,7 @@
 // Tanımlı değilse bellekte çalışan bir PostgreSQL (PGlite) açılır: önizleme ve test içindir,
 // sunucu yeniden başladığında içindeki veriler silinir.
 import { tohumla } from './tohum.js';
+import { gocEt } from './gocler.js';
 
 const SEMA = [
   `CREATE TABLE IF NOT EXISTS belge (
@@ -90,6 +91,7 @@ async function baglan() {
   }
   for (const ifade of SEMA) await db.q(ifade);
   await tohumla(db);
+  await gocEt(db);
   return db;
 }
 

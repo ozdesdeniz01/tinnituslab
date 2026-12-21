@@ -52,6 +52,22 @@ export const TURLER = {
       tarihAlani(),
     ],
   },
+  etkinlik: {
+    ad: 'Etkinlik',
+    cogul: 'Takvim',
+    kok: '/takvim/',
+    tekSayfa: true,
+    liste: 'tarih',
+    alanlar: [
+      baslik('Etkinliğin adı'),
+      tarihAlani('Başlangıç tarihi'),
+      { ad: 'ek.bitis', etiket: 'Bitiş tarihi', tur: 'tarih', yardim: 'Tek günlük etkinlikte boş bırakınız.' },
+      { ad: 'ek.tur', etiket: 'Tür', tur: 'secim', secenekler: ['Farkındalık günü', 'Kongre', 'Eğitim', 'Diğer'] },
+      { ad: 'ek.yer', etiket: 'Yer', tur: 'metin', yardim: 'Örnek: Londra, Birleşik Krallık. Dünya genelindeki günler için “Dünya genelinde” yazabilirsiniz.' },
+      ozet('Kısa açıklama', 'Etkinliğin ne olduğunu ve kimleri ilgilendirdiğini bir iki cümleyle yazınız.'),
+      { ad: 'ek.baglanti', etiket: 'Resmî sayfa', tur: 'metin', yardim: 'Düzenleyicinin internet adresi. https:// ile başlamalıdır.' },
+    ],
+  },
   yayin: {
     ad: 'Yayın',
     cogul: 'Yayınlar',
@@ -130,7 +146,7 @@ export const belgeYolu = (b) => {
 
 /** Yönetim panelindeki bölümler. */
 export const PANEL_BOLUMLERI = [
-  { baslik: 'Güncel', turler: ['yazi', 'haber', 'duyuru', 'video'] },
+  { baslik: 'Güncel', turler: ['yazi', 'haber', 'duyuru', 'video', 'etkinlik'] },
   { baslik: 'Bilgi Merkezi', turler: ['bilgi', 'sss', 'terim'] },
   { baslik: 'Araştırma', turler: ['yayin', 'calisma', 'cagri'] },
 ];

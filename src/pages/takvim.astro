@@ -1,0 +1,208 @@
+---
+// Takvim: farkındalık günleri, kongreler ve eğitimler. Üstte on iki ayı bir ses dalgası olarak gösterir.
+import Base from '../layouts/Base.astro';
+import '../styles/takvim.css';
+import { takvim, yilDalgasi } from '../lib/takvim.js';
+
+const { yaklasan, gecmis } = await takvim();
+const d = yilDalgasi(yaklasan);
+const noBul = Object.fromEntries(d.noktalar.map((n) => [n.id, n.no]));
+const siradaki = yaklasan[0];
+const turler = ['Farkındalık günü', 'Kongre', 'Eğitim', 'Diğer'].filter((t) => yaklasan.some((e) => e.tur === t));
+const sinif = { 'Farkındalık günü': 'farkindalik', Kongre: 'kongre', Eğitim: 'egitim', Diğer: 'diger' };
+const aylar = [];
+for (const e of yaklasan) {
+  const son = aylar.at(-1);
+  if (son && son.anahtar === e.ayAnahtari) son.liste.push(e);
+  else aylar.push({ anahtar: e.ayAnahtari, baslik: e.ayBasligi, ay: e.ay, yil: e.yil, liste: [e] });
+}
+const donem = `${d.aylar[0].ad} ${d.aylar[0].yil} – ${d.aylar[11].ad} ${d.aylar[11].yil}`;
+const aciklama = 'Kulak çınlaması, ses hassasiyeti ve mizofoni alanındaki farkındalık günleri ve bilimsel toplantılar, tarih sırasıyla.';
+const kok = (process.env.SITE_URL || Astro.url.origin).replace(/\/$/, '');
+const veri = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'TinnitusLab Takvimi',
+  itemListElement: yaklasan.map((e, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Event',
+      name: e.baslik,
+      startDate: e.bas,
+      endDate: e.bit,
+      description: e.ozet || undefined,
+      url: e.baglanti || `${kok}/takvim/#e-${e.id}`,
+      location: e.yer ? { '@type': 'Place', name: e.yer } : undefined,
+    },
+  })),
+};
+---
+
+<Base baslik="Takvim" aciklama={aciklama} gorsel="/gorseller/takvim-2027.jpg" yapisalVeri={veri}>
+  <div class="page-head">
+    <div class="wrap">
+      <h1>Takvim</h1>
+      <p>{aciklama}</p>
+    </div>
+  </div>
+
+  <section class="section tk-ust">
+    <div class="wrap">
+      <div class="tk-yil">
+        <div class="tk-yil-bas">
+          <div>
+            {
+              siradaki ? (
+                <>
+                  <h2>
+                    {siradaki.kalan === 'Şu anda sürüyor' ? 'Şu anda sürüyor:' : 'Sırada'} <a href={`#e-${siradaki.id}`}>{siradaki.baslik}</a>
+                    {siradaki.kalan === 'Şu anda sürüyor' ? '' : ' var'}
+                  </h2>
+                  <p>
+                    {siradaki.aralik}{siradaki.kalan !== 'Şu anda sürüyor' && `, ${siradaki.kalan.toLocaleLowerCase('tr-TR')}`}.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2>Duyurulmuş bir etkinlik yok</h2>
+                  <p>Yeni tarihler açıklandıkça bu sayfaya eklenecek.</p>
+                </>
+              )
+            }
+          </div>
+          {
+            turler.length > 0 && (
+              <ul class="tk-gosterge" aria-label="Renklerin anlamı">
+                {turler.map((t) => (
+                  <li>
+                    <i data-tur={sinif[t]} aria-hidden="true" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+
+        <div class="tk-kaydir" tabindex="0" role="group" aria-label={`${donem} dönemini gösteren çizim. Etkinliklerin tam listesi aşağıdadır.`}>
+          <svg class="tk-dalga" viewBox={`0 0 ${d.G} ${d.Y}`} role="img" aria-label={`${donem}: ${d.noktalar.length} etkinlik`}>
+            <defs>
+              <linearGradient id="tk-cizgi" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#ffffff"></stop>
+                <stop offset="0.5" stop-color="#f6bedb"></stop>
+                <stop offset="1" stop-color="#f2994a"></stop>
+              </linearGradient>
+            </defs>
+            {
+              d.aylar.map((a, i) => (
+                <g class="tk-ay">
+                  <line x1={a.x} x2={a.x} y1="74" y2="206" />
+                  <text x={a.orta} y="232" text-anchor="middle">
+                    {a.ad}
+                    {(i === 0 || a.yilBasi) && <tspan class="tk-yil-no"> {a.yil}</tspan>}
+                  </text>
+                </g>
+              ))
+            }
+            <line class="tk-ay-son" x1={d.G - d.kenar} x2={d.G - d.kenar} y1="74" y2="206"></line>
+            <g class="tk-bugun">
+              <line x1={d.bugunX} x2={d.bugunX} y1="84" y2="206"></line>
+              <text x={d.bugunX} y="74" text-anchor="middle">Bugün</text>
+            </g>
+            <polyline class="tk-ses" points={d.cizgi} pathLength="1" fill="none" stroke="url(#tk-cizgi)"></polyline>
+            {
+              d.noktalar.map((n, i) => (
+                <a href={`#e-${n.id}`} class="tk-nokta" data-tur={n.sinif} style={`--i:${i}`} aria-label={`${n.baslik}, ${n.aralik}`}>
+                  <title>{n.baslik}, {n.aralik}</title>
+                  <line x1={n.x} y1="88" x2={n.ex} y2="46" />
+                  <circle cx={n.ex} cy="30" r="15" />
+                  <text x={n.ex} y="35.5" text-anchor="middle">{n.no}</text>
+                </a>
+              ))
+            }
+          </svg>
+        </div>
+        <p class="tk-ipucu">Çizimi yana kaydırabilirsiniz.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tk-liste-bolum">
+    <div class="wrap">
+      {yaklasan.length === 0 && <p class="bos">Önümüzdeki dönem için duyurulmuş bir etkinlik bulunmuyor.</p>}
+      {
+        aylar.map((a) => (
+          <div class="tk-ay-grup" data-belir>
+            <h2>
+              {a.ay} <span>{a.yil}</span>
+            </h2>
+            <ol class="tk-liste">
+              {a.liste.map((e) => (
+                <li class="tk-etkinlik" id={`e-${e.id}`} data-tur={e.sinif}>
+                  <div class="tk-gun" aria-hidden="true">
+                    <strong>{e.gun}</strong>
+                    <span>{e.kisaAy}</span>
+                  </div>
+                  <div class="tk-govde">
+                    <h3>
+                      {noBul[e.id] && <span class="tk-no" aria-hidden="true">{noBul[e.id]}</span>}
+                      {e.baslik}
+                    </h3>
+                    <p class="tk-kunye">
+                      <span class="tk-tur">{e.tur}</span>
+                      <time datetime={e.bas}>{e.aralik}</time>
+                      {e.yer && <span>{e.yer}</span>}
+                    </p>
+                    {e.ozet && <p>{e.ozet}</p>}
+                    <p class="tk-alt">
+                      <span class="tk-kalan">{e.kalan}</span>
+                      {e.baglanti && (
+                        <a href={e.baglanti} target="_blank" rel="noopener noreferrer" aria-label={`${e.baslik}: düzenleyicinin sayfası (yeni sekmede açılır)`}>
+                          Düzenleyicinin sayfası
+                        </a>
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))
+      }
+
+      {
+        yaklasan.length > 0 && (
+          <div class="tk-not" data-belir>
+            <p>
+              <a class="btn btn-ghost" href="/takvim.ics">Etkinlikleri takviminize ekleyin</a>
+            </p>
+            <p class="meta">
+              Tarihler düzenleyicilerin kendi duyurularından alınmıştır ve değişebilir. Katılmayı düşündüğünüz etkinlik için düzenleyicinin sayfasına bakınız.
+              TinnitusLab bu etkinliklerin düzenleyicisi değildir.
+            </p>
+          </div>
+        )
+      }
+
+      {
+        gecmis.length > 0 && (
+          <details class="tk-gecmis">
+            <summary>Geçmiş etkinlikler ({gecmis.length})</summary>
+            <ul>
+              {gecmis.map((e) => (
+                <li>
+                  <time datetime={e.bas}>{e.aralik}</time>
+                  <span>
+                    {e.baglanti ? <a href={e.baglanti} target="_blank" rel="noopener noreferrer">{e.baslik}</a> : e.baslik}
+                    {e.yer && `, ${e.yer}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )
+      }
+    </div>
+  </section>
+</Base>

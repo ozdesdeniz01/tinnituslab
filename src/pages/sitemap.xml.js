@@ -9,7 +9,7 @@ export async function GET({ url }) {
   const turVar = new Set((await q('SELECT DISTINCT tur FROM belge WHERE yayinda')).map((s) => s.tur));
   const adresler = [
     ...sabit.map((yol) => ({ yol })),
-    ...['haber', 'duyuru', 'video'].filter((t) => turVar.has(t)).map((t) => ({ yol: TURLER[t].kok })),
+    ...['haber', 'duyuru', 'video', 'etkinlik'].filter((t) => turVar.has(t)).map((t) => ({ yol: TURLER[t].kok })),
     ...belgeler.map((b) => ({ yol: belgeYolu(b), tarih: new Date(b.guncelleme).toISOString().slice(0, 10) })),
     ...olcekler().map((o) => ({ yol: `/olcekler/${o.slug}/` })),
   ];

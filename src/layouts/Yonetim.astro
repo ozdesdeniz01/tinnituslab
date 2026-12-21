@@ -13,7 +13,7 @@ const dikkat = o ? o.yorum.yanitsiz + o.yorum.bekleyen : 0;
 const tur = (t) => ({ ad: TURLER[t].cogul, yol: `/yonetim/icerik/${t}/` });
 const menu = [
   { baslik: null, ogeler: [{ ad: 'Genel bakış', yol: '/yonetim/', tam: true }, { ad: 'Yorumlar ve sorular', yol: '/yonetim/yorumlar/', rozet: dikkat }, { ad: 'Başvurular', yol: '/yonetim/basvurular/', rozet: o?.basvuru.yeni }] },
-  { baslik: 'Güncel', ogeler: [tur('yazi'), tur('haber'), tur('duyuru'), tur('video')] },
+  { baslik: 'Güncel', ogeler: [tur('yazi'), tur('haber'), tur('duyuru'), tur('video'), tur('etkinlik')] },
   { baslik: 'Bilgi Merkezi', ogeler: [{ ...tur('bilgi'), ad: 'Bilgi yazıları' }, tur('sss'), tur('terim')] },
   { baslik: 'Araştırma', ogeler: [tur('yayin'), tur('calisma'), tur('cagri')] },
   { baslik: 'Site', ogeler: [{ ad: 'Site bilgileri', yol: '/yonetim/ayarlar/' }] },

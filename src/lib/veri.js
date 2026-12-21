@@ -9,6 +9,7 @@ const SIRALAMA = {
   duyuru: 'tarih DESC, id DESC',
   video: 'tarih DESC, id DESC',
   cagri: 'tarih DESC, id DESC',
+  etkinlik: 'tarih ASC, id ASC',
   yayin: "(ek->>'yil') DESC NULLS LAST, sira ASC, id ASC",
   bilgi: 'sira ASC, id ASC',
   calisma: 'sira ASC, id ASC',

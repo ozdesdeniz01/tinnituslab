@@ -20,6 +20,7 @@ const aciklama = {
   yayin: 'Hakemli dergilerde yayımlanmış makaleler. Araştırma sayfasında listelenir.',
   calisma: 'Üzerinde çalıştığınız araştırmalar. Yalnızca kamuya açıklanabilir olanları ekleyiniz.',
   cagri: 'Gönüllü katılımcı aradığınız, etik kurul onayı alınmış çalışmalar.',
+  etkinlik: 'Farkındalık günleri, kongreler ve eğitimler. Sitede “Takvim” sayfasında tarih sırasıyla görünür; tarihi geçenler kendiliğinden “Geçmiş” bölümüne iner.',
 }[tur];
 const ikincil = (b) =>
   ({
@@ -27,6 +28,7 @@ const ikincil = (b) =>
     video: b.ek.konu,
     calisma: b.ek.durum,
     bilgi: b.ek.grup,
+    etkinlik: [b.ek.tur, b.ek.yer].filter(Boolean).join(', '),
   })[tur] ?? '';
 ---
 

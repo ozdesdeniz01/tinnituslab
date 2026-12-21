@@ -20,6 +20,7 @@ const guncel = [
   { ad: 'Haberler', yol: '/haberler/', not: 'Alandaki gelişmeler', goster: var_('haber') },
   { ad: 'Duyurular', yol: '/duyurular/', not: 'TinnitusLab’den haberler', goster: var_('duyuru') },
   { ad: 'Videolar', yol: '/videolar/', not: 'Bilgilendirme videoları', goster: var_('video') },
+  { ad: 'Takvim', yol: '/takvim/', not: 'Farkındalık günleri ve toplantılar', goster: var_('etkinlik') },
 ].filter((m) => m.goster);
 
 const menu = [
@@ -43,7 +44,7 @@ const menu = [
       ...olcekler().map((o) => ({ ad: o.kisaAd || o.baslik, yol: `/olcekler/${o.slug}/`, not: 'Çevrim içi ölçek' })),
     ],
   },
-  { ad: 'Güncel', kok: ['/yazilar/', '/haberler/', '/duyurular/', '/videolar/'], alt: guncel },
+  { ad: 'Güncel', kok: ['/yazilar/', '/haberler/', '/duyurular/', '/videolar/', '/takvim/'], alt: guncel },
   {
     ad: 'Araştırma',
     kok: ['/arastirma/'],

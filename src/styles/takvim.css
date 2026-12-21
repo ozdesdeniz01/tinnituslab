@@ -1,0 +1,487 @@
+/* Takvim sayfası: yıl dalgası ve etkinlik listesi. */
+
+.tk-ust {
+  padding-block: clamp(2rem, 5vw, 3.5rem) 0;
+}
+
+/* ---------- Yıl dalgası ---------- */
+.tk-yil {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem) clamp(1.25rem, 3.5vw, 2.5rem) clamp(1rem, 2vw, 1.5rem);
+  color: #fff;
+  background:
+    radial-gradient(34rem 18rem at 96% 0%, rgba(214, 86, 155, 0.42), transparent 68%),
+    radial-gradient(30rem 16rem at 0% 100%, rgba(242, 153, 74, 0.22), transparent 70%),
+    linear-gradient(125deg, var(--deep) 0%, #2a2160 52%, var(--primary-dark) 100%);
+  box-shadow: 0 1.5rem 3.5rem -1.5rem rgba(30, 26, 58, 0.55);
+}
+.tk-yil-bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  margin-bottom: clamp(0.75rem, 2vw, 1.5rem);
+}
+.tk-yil-bas h2 {
+  color: #fff;
+  font-size: clamp(1.45rem, 3vw, 2.1rem);
+  max-width: 26ch;
+  margin: 0 0 0.3em;
+}
+.tk-yil-bas h2 a {
+  color: #ffd9b3;
+  text-decoration-color: rgba(255, 217, 179, 0.45);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 2px;
+}
+.tk-yil-bas h2 a:hover {
+  text-decoration-color: currentColor;
+}
+.tk-yil-bas p {
+  margin: 0;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+.tk-gosterge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+.tk-gosterge li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tk-gosterge i {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--tk-renk);
+}
+[data-tur='farkindalik'] {
+  --tk-renk: #f2994a;
+  --tk-zemin: var(--accent-soft);
+  --tk-koyu: #8a4a0d;
+}
+[data-tur='kongre'] {
+  --tk-renk: #b9aef5;
+  --tk-zemin: var(--soft);
+  --tk-koyu: var(--primary-dark);
+}
+[data-tur='egitim'] {
+  --tk-renk: #f6bedb;
+  --tk-zemin: var(--gul-soft);
+  --tk-koyu: #a8306f;
+}
+[data-tur='diger'] {
+  --tk-renk: #ffffff;
+  --tk-zemin: var(--mist);
+  --tk-koyu: var(--ink);
+}
+
+.tk-kaydir {
+  overflow-x: auto;
+  margin-inline: calc(clamp(1.25rem, 3.5vw, 2.5rem) * -1);
+  padding-inline: clamp(1.25rem, 3.5vw, 2.5rem);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+.tk-kaydir:focus-visible {
+  outline: 2px solid #ffd9b3;
+  outline-offset: -2px;
+}
+.tk-dalga {
+  display: block;
+  width: 100%;
+  min-width: 54rem;
+  height: auto;
+  overflow: visible;
+}
+.tk-ipucu {
+  display: none;
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+@media (max-width: 58rem) {
+  .tk-ipucu {
+    display: block;
+  }
+}
+.tk-ay line,
+.tk-ay-son {
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 1;
+}
+.tk-ay text {
+  fill: rgba(255, 255, 255, 0.78);
+  font-family: var(--body);
+  font-size: 17px;
+  font-weight: 550;
+}
+.tk-yil-no {
+  fill: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  font-weight: 450;
+}
+.tk-bugun line {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+.tk-bugun text {
+  fill: rgba(255, 255, 255, 0.85);
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 600;
+}
+.tk-ses {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.tk-nokta line {
+  stroke: var(--tk-renk);
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+.tk-nokta circle {
+  fill: var(--tk-renk);
+  stroke: var(--deep);
+  stroke-width: 2;
+  transition: r 0.2s;
+}
+.tk-nokta text {
+  fill: var(--deep);
+  font-family: var(--body);
+  font-size: 16px;
+  font-weight: 750;
+  pointer-events: none;
+}
+.tk-nokta:hover circle,
+.tk-nokta:focus-visible circle {
+  r: 18px;
+}
+.tk-nokta:focus-visible {
+  outline: none;
+}
+.tk-nokta:focus-visible circle {
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+/* Tek yönlendirilmiş hareket: dalga soldan sağa çizilir, işaretler sırayla belirir. */
+@media (prefers-reduced-motion: no-preference) {
+  .tk-ses {
+    animation: tk-ciz 2.2s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+  }
+  .tk-nokta {
+    animation: tk-belir 0.5s ease both;
+    animation-delay: calc(0.9s + var(--i, 0) * 0.16s);
+  }
+}
+@keyframes tk-ciz {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes tk-belir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- Liste ---------- */
+.tk-liste-bolum {
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+.tk-ay-grup {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
+  padding-block: clamp(1.5rem, 3.5vw, 2.5rem);
+  border-top: 1px solid var(--line);
+}
+.tk-ay-grup:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.tk-ay-grup > h2 {
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+  margin: 0;
+  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+  line-height: 1.05;
+}
+.tk-ay-grup > h2 span {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--body);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.tk-liste {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tk-etkinlik {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  scroll-margin-top: 7rem;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+.tk-etkinlik:target {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--soft);
+}
+.tk-gun {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: start;
+  aspect-ratio: 1;
+  border-radius: 1.1rem;
+  background: var(--tk-zemin);
+  color: var(--tk-koyu);
+}
+.tk-gun strong {
+  font-family: var(--display);
+  font-size: 2.3rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.tk-gun span {
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.tk-govde h3 {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.2rem, 2.2vw, 1.45rem);
+  line-height: 1.25;
+}
+.tk-no {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-top: 0.08em;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--body);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.tk-govde p {
+  margin: 0 0 0.7rem;
+  max-width: 62ch;
+}
+.tk-kunye {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  font-size: 0.98rem;
+  color: var(--muted);
+}
+.tk-kunye time {
+  color: var(--ink);
+  font-weight: 650;
+}
+.tk-tur {
+  padding: 0.18rem 0.7rem;
+  border-radius: 999px;
+  background: var(--tk-zemin);
+  color: var(--tk-koyu);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+.tk-govde .tk-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+  font-size: 0.98rem;
+}
+.tk-kalan {
+  color: var(--muted);
+}
+.tk-alt a {
+  font-weight: 650;
+}
+
+.tk-not {
+  margin-top: clamp(2rem, 5vw, 3rem);
+  padding-top: clamp(1.5rem, 4vw, 2.5rem);
+  border-top: 1px solid var(--line);
+}
+.tk-not .meta {
+  max-width: 62ch;
+  margin-top: 1rem;
+}
+
+.tk-gecmis {
+  margin-top: 2.5rem;
+}
+.tk-gecmis summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--ink);
+}
+.tk-gecmis ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+.tk-gecmis li {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+}
+
+@media (max-width: 46rem) {
+  .tk-ay-grup {
+    grid-template-columns: 1fr;
+  }
+  .tk-ay-grup > h2 {
+    position: static;
+  }
+  .tk-ay-grup > h2 span {
+    display: inline;
+    margin-left: 0.35rem;
+  }
+  .tk-etkinlik {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+  .tk-gun strong {
+    font-size: 1.75rem;
+  }
+  .tk-gun span {
+    font-size: 0.85rem;
+  }
+  .tk-gecmis li {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Ana sayfadaki takvim bandı ---------- */
+.tk-bant {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--r-lg);
+  color: #fff;
+  background:
+    radial-gradient(26rem 14rem at 100% 0%, rgba(214, 86, 155, 0.4), transparent 70%),
+    linear-gradient(125deg, var(--deep), #2a2160 55%, var(--primary-dark));
+}
+.tk-bant h3 {
+  color: #fff;
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+}
+.tk-bant > div > p {
+  margin: 0 0 1rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+.tk-bant .btn {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+.tk-bant .btn:hover {
+  background: #fff;
+  color: var(--ink);
+}
+.tk-bant ol {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tk-bant li a {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+.tk-bant li a:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.tk-bant .tk-gun {
+  border-radius: 0.8rem;
+  background: var(--tk-renk);
+  color: var(--deep);
+}
+.tk-bant .tk-gun strong {
+  font-size: 1.45rem;
+}
+.tk-bant .tk-gun span {
+  margin-top: 0.1rem;
+  font-size: 0.78rem;
+}
+.tk-bant li b {
+  font-weight: 650;
+  line-height: 1.3;
+}
+.tk-bant li small {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+@media (max-width: 52rem) {
+  .tk-bant {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 30rem) {
+  .tk-bant li a {
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+  }
+  .tk-bant li small {
+    grid-column: 2;
+    margin-top: -0.6rem;
+  }
+}

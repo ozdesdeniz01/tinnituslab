@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import Kart from '../components/Kart.astro';
 import { belgeler, belge, yorumlar, yorumSayilari, GUNCEL_TURLERI } from '../lib/veri.js';
 import { kisaAd } from '../lib/metin.js';
+import { takvim } from '../lib/takvim.js';
+import '../styles/takvim.css';
 
 const site = Astro.locals.site;
 const sayi = Astro.locals.sayi;
@@ -14,6 +16,7 @@ const [bilgiTum, guncel, sssTum, soruSayfasi] = await Promise.all([
   belge('sayfa', 'soru-sor'),
 ]);
 const bilgi = bilgiTum.slice(0, 6);
+const yaklasan = (sayi.etkinlik ?? 0) > 0 ? (await takvim()).yaklasan.slice(0, 3) : [];
 const sss = sssTum.map((s) => ({ soru: s.baslik, yanit: s.ozet }));
 const yorumSayisi = await yorumSayilari(guncel.map((g) => g.id));
 const sorular = soruSayfasi ? (await yorumlar(soruSayfasi.id)).filter((y) => y.yanit).slice(-2).reverse() : [];
@@ -288,17 +291,41 @@ const halkalar = [60, 100, 140, 180, 220];
   </section>
 
   {
-    guncel.length > 0 && (
+    (guncel.length > 0 || yaklasan.length > 0) && (
       <section class="section">
         <div class="wrap">
           <div class="section-head" data-belir>
             <h2>Güncel</h2>
             <p>Yeni yazılar, alandaki gelişmeler ve TinnitusLab’den duyurular.</p>
           </div>
-          <div class="kartlar" data-belir="sira">
-            {guncel.map((g) => <Kart belge={g} yorumSayisi={yorumSayisi[g.id] ?? 0} />)}
-          </div>
-          <p style="margin-top:2rem"><a class="btn btn-ghost" href="/yazilar/">Tümünü görün</a></p>
+          {guncel.length > 0 && (
+            <>
+              <div class="kartlar" data-belir="sira">
+                {guncel.map((g) => <Kart belge={g} yorumSayisi={yorumSayisi[g.id] ?? 0} />)}
+              </div>
+              <p style="margin-top:2rem"><a class="btn btn-ghost" href="/yazilar/">Tümünü görün</a></p>
+            </>
+          )}
+          {yaklasan.length > 0 && (
+            <div class="tk-bant" data-belir>
+              <div>
+                <h3>Takvimde sırada ne var?</h3>
+                <p>Farkındalık günleri ve bilimsel toplantılar.</p>
+                <a class="btn btn-ghost" href="/takvim/">Takvimi açın</a>
+              </div>
+              <ol>
+                {yaklasan.map((e) => (
+                  <li>
+                    <a href={`/takvim/#e-${e.id}`}>
+                      <span class="tk-gun" data-tur={e.sinif} aria-hidden="true"><strong>{e.gun}</strong><span>{e.kisaAy}</span></span>
+                      <b>{e.baslik}</b>
+                      <small>{e.kalan}</small>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
       </section>
     )
