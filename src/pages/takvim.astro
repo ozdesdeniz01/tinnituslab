@@ -1,6 +1,8 @@
 ---
 // Takvim: farkındalık günleri, kongreler ve eğitimler. Üstte on iki ayı bir ses dalgası olarak gösterir.
 import Base from '../layouts/Base.astro';
+import PaylasDugme from '../components/PaylasDugme.astro';
+import PaylasPenceresi from '../components/PaylasPenceresi.astro';
 import '../styles/takvim.css';
 import { takvim, yilDalgasi } from '../lib/takvim.js';
 
@@ -159,6 +161,7 @@ const veri = {
                           Düzenleyicinin sayfası
                         </a>
                       )}
+                      <PaylasDugme belge={e.belge} sinif="duz" />
                     </p>
                   </div>
                 </li>
@@ -202,4 +205,5 @@ const veri = {
       }
     </div>
   </section>
+  <PaylasPenceresi />
 </Base>

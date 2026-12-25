@@ -24,6 +24,15 @@ export function aralikMetni(bas, bit) {
   return `${a.gun} ${AYLAR[a.ay]} ${a.yil} – ${b.gun} ${AYLAR[b.ay]} ${b.yil}`;
 }
 
+/** Paylaşım görselindeki tarih: büyük yazılan gün ve yanındaki ay-yıl. "1–7" + "Şubat 2027" */
+export function tarihParcalari(bas, bit) {
+  const a = parca(bas);
+  if (!iso.test(bit ?? '') || bit <= bas) return { buyuk: String(a.gun), kucuk: `${AYLAR[a.ay]} ${a.yil}` };
+  const b = parca(bit);
+  if (a.yil === b.yil && a.ay === b.ay) return { buyuk: `${a.gun}–${b.gun}`, kucuk: `${AYLAR[a.ay]} ${a.yil}` };
+  return { buyuk: String(a.gun), kucuk: `${AYLAR[a.ay]}${a.yil === b.yil ? '' : ` ${a.yil}`} – ${b.gun} ${AYLAR[b.ay]} ${b.yil}` };
+}
+
 /** Kaç gün kaldığını okunur biçimde söyler. */
 export function kalanMetni(e, bugunTarihi = bugun()) {
   const fark = gunNo(e.bas) - gunNo(bugunTarihi);
@@ -46,6 +55,7 @@ export async function etkinlikler() {
       const tur = TUR_SINIFI[b.ek?.tur] ? b.ek.tur : 'Diğer';
       return {
         id: b.id,
+        belge: b,
         baslik: b.baslik,
         ozet: b.ozet,
         bas,

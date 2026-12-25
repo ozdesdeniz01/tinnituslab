@@ -1,0 +1,261 @@
+---
+// Paylaşım penceresi. Sayfada bir kez bulunur; data-paylas taşıyan düğmeler açar.
+import '../styles/paylas.css';
+import { MARKA, CIZGI } from '../lib/simgeler.js';
+import { BICIMLER, TEMALAR, VARSAYILAN_TEMA } from '../lib/gorsel-tema.js';
+const bicimler = ['gonderi', 'hikaye', 'kare'].map((k) => ({ k, ...BICIMLER[k] }));
+const kanallar = [
+  { k: 'whatsapp', ad: 'WhatsApp' },
+  { k: 'instagram', ad: 'Instagram' },
+  { k: 'x', ad: 'X' },
+  { k: 'facebook', ad: 'Facebook' },
+  { k: 'telegram', ad: 'Telegram' },
+  { k: 'linkedin', ad: 'LinkedIn' },
+  { k: 'eposta', ad: 'E-posta' },
+  { k: 'baglanti', ad: 'Bağlantıyı kopyala' },
+];
+const cizgi = { fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+---
+
+<dialog class="pp" id="paylas-penceresi" aria-labelledby="pp-baslik">
+  <div class="pp-ic">
+    <header class="pp-ust">
+      <h2 id="pp-baslik" tabindex="-1">Paylaş</h2>
+      <button type="button" class="pp-kapat" data-kapat aria-label="Kapat">
+        <svg viewBox="0 0 24 24" {...cizgi} aria-hidden="true" set:html={CIZGI.kapat} />
+      </button>
+    </header>
+
+    <div class="pp-onizleme" data-bicim="gonderi">
+      <img alt="" decoding="async" />
+      <p class="pp-hata" hidden>Görsel yüklenemedi. <button type="button" data-yeniden>Yeniden dene</button></p>
+    </div>
+
+    <div class="pp-ayar">
+      <fieldset class="pp-bicim">
+        <legend>Biçim</legend>
+        {
+          bicimler.map((b, i) => (
+            <label>
+              <input type="radio" name="pp-bicim" value={b.k} checked={i === 0} />
+              <span>
+                <i style={`aspect-ratio:${b.en}/${b.boy}`} aria-hidden="true" />
+                {b.ad}
+              </span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <fieldset class="pp-renk">
+        <legend>Renk</legend>
+        {
+          Object.entries(TEMALAR).map(([k, t]) => (
+            <label title={t.ad}>
+              <input type="radio" name="pp-tema" value={k} checked={k === VARSAYILAN_TEMA} />
+              <span style={`--r:linear-gradient(135deg, ${k === 'gunduz' ? '#d9cffa, #fbe0ec 55%, #fddcb8' : t.zemin.join(', ')})`}>
+                <b class="gizli">{t.ad}</b>
+              </span>
+            </label>
+          ))
+        }
+      </fieldset>
+    </div>
+
+    <ul class="pp-kanallar">
+      {
+        kanallar.map(({ k, ad }) => {
+          const simge = MARKA[k] ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={MARKA[k]} /></svg> : <svg viewBox="0 0 24 24" {...cizgi} aria-hidden="true" set:html={CIZGI[k]} />;
+          return (
+            <li>
+              {k === 'instagram' || k === 'baglanti' ? (
+                <button type="button" data-kanal={k}><span data-marka={k}>{simge}</span>{ad}</button>
+              ) : (
+                <a href="#" data-kanal={k} target={k === 'eposta' ? undefined : '_blank'} rel="noopener noreferrer"><span data-marka={k}>{simge}</span>{ad}</a>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div class="pp-ana">
+      <button type="button" class="btn btn-primary" data-gorselle hidden>
+        <svg viewBox="0 0 24 24" {...cizgi} aria-hidden="true" set:html={CIZGI.gonder} />
+        Görseli gönder
+      </button>
+      <a class="btn btn-primary" data-indir href="#" download>
+        <svg viewBox="0 0 24 24" {...cizgi} aria-hidden="true" set:html={CIZGI.indir} />
+        Görseli indir
+      </a>
+      <button type="button" class="btn btn-ghost" data-metin>
+        <svg viewBox="0 0 24 24" {...cizgi} aria-hidden="true" set:html={CIZGI.metin} />
+        Açıklama metnini kopyala
+      </button>
+    </div>
+    <p class="pp-durum" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script>
+  type Bilgi = { baslik: string; adres: string; gorsel: string; surum: string; metin: string; dosya: string };
+  const pencere = document.getElementById('paylas-penceresi') as HTMLDialogElement | null;
+  if (pencere && typeof pencere.showModal === 'function') kur(pencere);
+
+  function kur(pencere: HTMLDialogElement) {
+    const bul = <T extends Element>(s: string) => pencere.querySelector(s) as T;
+    const kutu = bul<HTMLElement>('.pp-onizleme');
+    const resim = bul<HTMLImageElement>('.pp-onizleme img');
+    const hata = bul<HTMLElement>('.pp-hata');
+    const durum = bul<HTMLElement>('.pp-durum');
+    const indir = bul<HTMLAnchorElement>('[data-indir]');
+    const gorselle = bul<HTMLButtonElement>('[data-gorselle]');
+    const e = encodeURIComponent;
+    const dosyalar = new Map<string, File>();
+    let bilgi: Bilgi;
+    let sira = 0;
+
+    // Telefon ve tabletlerde görsel doğrudan WhatsApp, Instagram gibi uygulamalara gönderilebilir.
+    const dosyaPaylasir = (() => {
+      try {
+        const deneme = new File([new Uint8Array([255, 216, 255])], 'deneme.jpg', { type: 'image/jpeg' });
+        return matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [deneme] });
+      } catch {
+        return false;
+      }
+    })();
+    gorselle.hidden = !dosyaPaylasir;
+    if (dosyaPaylasir) indir.classList.replace('btn-primary', 'btn-ghost');
+
+    const secili = (ad: string) => bul<HTMLInputElement>(`input[name="${ad}"]:checked`).value;
+    const adresi = () => `${bilgi.gorsel}${secili('pp-bicim')}/?v=${bilgi.surum}&tema=${secili('pp-tema')}`;
+    const dosyaAdi = () => `${bilgi.dosya}-${secili('pp-bicim')}.jpg`;
+    const bildir = (metin: string, html = false) => {
+      durum[html ? 'innerHTML' : 'textContent'] = metin;
+    };
+
+    async function yenile() {
+      const no = ++sira;
+      const adres = adresi();
+      kutu.dataset.bicim = secili('pp-bicim');
+      kutu.classList.add('yukleniyor');
+      hata.hidden = true;
+      indir.href = `${adres}&indir=1`;
+      indir.download = dosyaAdi();
+      gorselle.disabled = !dosyalar.has(adres);
+      try {
+        // Dosya önceden hazırlanır: paylaşım penceresi, dokunuştan hemen sonra açılmazsa tarayıcı izin vermez.
+        let dosya = dosyalar.get(adres);
+        if (!dosya) {
+          const y = await fetch(adres);
+          if (!y.ok) throw new Error(String(y.status));
+          dosya = new File([await y.blob()], dosyaAdi(), { type: 'image/jpeg' });
+          dosyalar.set(adres, dosya);
+        }
+        if (no !== sira) return;
+        const eski = resim.src;
+        resim.src = URL.createObjectURL(dosya);
+        if (eski.startsWith('blob:')) URL.revokeObjectURL(eski);
+        await resim.decode().catch(() => {});
+        if (no !== sira) return;
+        gorselle.disabled = false;
+        kutu.classList.remove('yukleniyor');
+      } catch {
+        if (no !== sira) return;
+        kutu.classList.remove('yukleniyor');
+        resim.removeAttribute('src');
+        hata.hidden = false;
+      }
+    }
+
+    async function kopyala(metin: string) {
+      try {
+        await navigator.clipboard.writeText(metin);
+        return true;
+      } catch {
+        // Pano izni olmayan tarayıcılar (uygulama içi tarayıcılar) için eski yöntem
+        const alan = document.createElement('textarea');
+        alan.value = metin;
+        alan.style.cssText = 'position:fixed;opacity:0';
+        pencere.append(alan);
+        alan.select();
+        const oldu = document.execCommand('copy');
+        alan.remove();
+        return oldu;
+      }
+    }
+
+    /** Görseli sistemin paylaşım penceresiyle gönderir. */
+    async function dosyayiGonder(ek: ShareData = {}) {
+      const dosya = dosyalar.get(adresi());
+      if (!dosya) return 'yok';
+      try {
+        await navigator.share({ files: [dosya], ...ek });
+        return 'oldu';
+      } catch (h) {
+        return (h as Error).name === 'AbortError' ? 'vazgecildi' : 'olmadi';
+      }
+    }
+
+    function ac(kaynak: HTMLElement, istek = '') {
+      bilgi = JSON.parse((kaynak.closest('[data-paylas]') as HTMLElement).dataset.paylas!);
+      const { baslik, adres } = bilgi;
+      const hedef: Record<string, string> = {
+        whatsapp: `https://wa.me/?text=${e(`${baslik}\n${adres}`)}`,
+        x: `https://x.com/intent/post?text=${e(baslik)}&url=${e(adres)}`,
+        facebook: `https://www.facebook.com/sharer/sharer.php?u=${e(adres)}`,
+        telegram: `https://t.me/share/url?url=${e(adres)}&text=${e(baslik)}`,
+        linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${e(adres)}`,
+        eposta: `mailto:?subject=${e(baslik)}&body=${e(bilgi.metin.replace(/\n\n[^\n]*\n\n#[\s\S]*$/, `\n\n${adres}`))}`,
+      };
+      for (const a of pencere.querySelectorAll<HTMLAnchorElement>('a[data-kanal]')) a.href = hedef[a.dataset.kanal!];
+      resim.alt = `Paylaşım görseli: ${baslik}`;
+      bildir('');
+      bul<HTMLElement>('#pp-baslik').textContent = istek === 'instagram' ? 'Instagram’da paylaş' : 'Paylaş';
+      bul('[data-kanal="instagram"]').classList.toggle('vurgu', istek === 'instagram');
+      pencere.showModal();
+      bul<HTMLElement>('#pp-baslik').focus();
+      yenile();
+    }
+
+    document.addEventListener('click', (olay) => {
+      const dugme = (olay.target as Element).closest<HTMLElement>('button[data-paylas], [data-paylas-ac]');
+      if (dugme) ac(dugme, dugme.dataset.paylasAc);
+    });
+    pencere.addEventListener('click', (olay) => {
+      const hedef = olay.target as Element;
+      if (hedef === pencere || hedef.closest('[data-kapat]')) pencere.close();
+    });
+    pencere.addEventListener('change', () => {
+      bildir('');
+      yenile();
+    });
+    pencere.addEventListener('close', () => sira++);
+    bul('[data-yeniden]').addEventListener('click', yenile);
+    bul('[data-metin]').addEventListener('click', async () => bildir((await kopyala(bilgi.metin)) ? 'Açıklama metni kopyalandı.' : 'Kopyalanamadı.'));
+    bul('[data-kanal="baglanti"]').addEventListener('click', async () => bildir((await kopyala(bilgi.adres)) ? 'Bağlantı kopyalandı.' : 'Kopyalanamadı.'));
+    const iphone = /iPhone|iPad/.test(navigator.userAgent);
+    indir.addEventListener('click', () =>
+      bildir(iphone ? 'Görsel indiriliyor. Fotoğraflar’a kaydetmek için “Görseli gönder”e, ardından “Görüntüyü Kaydet”e dokunun.' : 'Görsel indiriliyor.')
+    );
+
+    gorselle.addEventListener('click', async () => {
+      const s = await dosyayiGonder({ text: `${bilgi.baslik}\n${bilgi.adres}` });
+      if (s === 'olmadi') bildir('Bu tarayıcı görsel göndermeye izin vermedi. Görseli indirip paylaşabilirsiniz.');
+    });
+
+    bul('[data-kanal="instagram"]').addEventListener('click', async () => {
+      const hikaye = secili('pp-bicim') === 'hikaye';
+      // Hikâyede bağlantı çıkartması için adres, gönderide açıklama metni panoya alınır.
+      const kopya = kopyala(hikaye ? bilgi.adres : bilgi.metin);
+      const yapistir = hikaye ? 'Bağlantı kopyalandı; hikâyenize bağlantı çıkartması olarak ekleyebilirsiniz.' : 'Açıklama metni kopyalandı; gönderinize yapıştırabilirsiniz.';
+      if (dosyaPaylasir) {
+        const s = await dosyayiGonder();
+        if (s === 'oldu' || s === 'vazgecildi') return bildir((await kopya) ? yapistir : '');
+        if (s === 'yok') return bildir('Görsel hazırlanıyor, birkaç saniye sonra yeniden dokunun.');
+      }
+      indir.click();
+      const oldu = await kopya;
+      bildir(`Görsel indirildi. ${oldu ? yapistir : ''} <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram’ı aç</a>`, true);
+    });
+  }
+</script>

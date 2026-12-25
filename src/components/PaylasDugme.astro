@@ -1,0 +1,13 @@
+---
+// Paylaşım penceresini açan küçük düğme. Sayfada <PaylasPenceresi /> de bulunmalıdır.
+import '../styles/paylas.css';
+import { CIZGI } from '../lib/simgeler.js';
+import { paylasimBilgisi } from '../lib/paylasim.js';
+const { belge, metin = 'Paylaş', sinif = '' } = Astro.props;
+const bilgi = paylasimBilgisi(belge, Astro.locals.site, process.env.SITE_URL || Astro.url.origin);
+---
+
+<button type="button" class:list={['py-ac', sinif]} data-paylas={JSON.stringify(bilgi)} aria-haspopup="dialog" aria-label={metin === 'Paylaş' ? `Paylaş: ${belge.baslik}` : undefined}>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={CIZGI.paylas} />
+  {metin}
+</button>

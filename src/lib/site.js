@@ -24,6 +24,3 @@ export const olcekler = () =>
       araliklar: (Array.isArray(o.araliklar) ? o.araliklar : []).filter((a) => a && a.etiket),
     }))
     .filter((o) => o.maddeler.length > 0 && o.secenekler.length >= 2);
-
-/** Paylaşım görseli: kapak görseli, yoksa yazıya özel hazır görsel, o da yoksa genel görsel. */
-export const paylasimGorseli = (slug, kapak) => kapak || (__OG_LISTESI__.includes(slug) ? `/og/${slug}.png` : '/og.png');

@@ -3,6 +3,8 @@ import Yonetim from '../../../../layouts/Yonetim.astro';
 import { belgeKimlikle, belgeKaydet, belgeSil } from '../../../../lib/veri.js';
 import { TURLER, belgeYolu } from '../../../../lib/turler.js';
 import { bugun, isoTarih, youtubeKimlik } from '../../../../lib/metin.js';
+import { PAYLASILAN_TURLER, gorselAdresi } from '../../../../lib/paylasim.js';
+import { BICIMLER, TEMALAR } from '../../../../lib/gorsel-tema.js';
 
 const { tur, id: hamId } = Astro.params;
 const t = TURLER[tur];
@@ -58,6 +60,8 @@ const olduKod = Astro.url.searchParams.get('oldu');
 const al = (a) => (a.ad.startsWith('ek.') ? v.ek[a.ad.slice(3)] : v[a.ad]);
 const zenginVar = t.alanlar.some((a) => a.tur === 'zengin' || a.tur === 'gorsel');
 const kucuk = t.ad.toLocaleLowerCase('tr-TR');
+// Yayındaki içerik için Instagram görselleri
+const paylasilir = kayit?.yayinda && PAYLASILAN_TURLER.includes(tur) && (tur !== 'etkinlik' || kayit.tarih);
 ---
 
 <Yonetim baslik={yeni ? `Yeni ${kucuk}` : v.baslik || t.ad}>
@@ -157,6 +161,27 @@ const kucuk = t.ad.toLocaleLowerCase('tr-TR');
       </div>
     </div>
   </form>
+
+  {
+    paylasilir && (
+      <section class="kutu gorseller" aria-labelledby="gorseller-baslik">
+        <h2 id="gorseller-baslik">Instagram görselleri</h2>
+        <p>Bu {kucuk} için kendiliğinden hazırlandı. Beğendiğinize dokunarak indirebilirsiniz. Metni değiştirip kaydettiğinizde görseller de yenilenir.</p>
+        <ul>
+          {['gonderi', 'hikaye', 'kare'].flatMap((b) =>
+            Object.entries(TEMALAR).map(([k, tema]) => (
+              <li>
+                <a href={`${gorselAdresi(kayit, Astro.locals.site, b, k)}&indir=1`} download>
+                  <img src={gorselAdresi(kayit, Astro.locals.site, b, k)} alt="" width={BICIMLER[b].en} height={BICIMLER[b].boy} loading="lazy" />
+                  <span>{BICIMLER[b].ad}, {tema.ad.toLocaleLowerCase('tr-TR')}</span>
+                </a>
+              </li>
+            ))
+          )}
+        </ul>
+      </section>
+    )
+  }
 
   {
     !yeni && (

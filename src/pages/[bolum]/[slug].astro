@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Paylas from '../../components/Paylas.astro';
+import PaylasDugme from '../../components/PaylasDugme.astro';
+import PaylasPenceresi from '../../components/PaylasPenceresi.astro';
 import Yorumlar from '../../components/Yorumlar.astro';
 import Kapak from '../../components/Kapak.astro';
 import Kart from '../../components/Kart.astro';
@@ -8,7 +10,7 @@ import { belge, belgeler } from '../../lib/veri.js';
 import { yorumIsle } from '../../lib/gonder.js';
 import { GUNCEL_BOLUMLERI, TURLER } from '../../lib/turler.js';
 import { tarih, isoTarih, dosyaYolu, okumaSuresi } from '../../lib/metin.js';
-import { paylasimGorseli } from '../../lib/site.js';
+import { gorselAdresi } from '../../lib/paylasim.js';
 
 const tur = GUNCEL_BOLUMLERI[Astro.params.bolum];
 const yazi = tur && (await belge(tur, Astro.params.slug));
@@ -36,7 +38,7 @@ const veri = {
 };
 ---
 
-<Base baslik={yazi.baslik} aciklama={yazi.ozet || undefined} gorsel={paylasimGorseli(yazi.slug, kapak)} tur="article" yapisalVeri={veri}>
+<Base baslik={yazi.baslik} aciklama={yazi.ozet || undefined} gorsel={gorselAdresi(yazi, site)} tur="article" yapisalVeri={veri}>
   <div class="page-head">
     <div class="wrap">
       <p class="meta" style="font-size:1rem;margin-bottom:.6rem">
@@ -45,6 +47,7 @@ const veri = {
       </p>
       <h1>{yazi.baslik}</h1>
       {yazi.ozet && <p>{yazi.ozet}</p>}
+      <PaylasDugme belge={yazi} />
     </div>
   </div>
   <section class="section">
@@ -54,7 +57,7 @@ const veri = {
         {kapak && yazi.ek.kapakAciklama && <figcaption>{yazi.ek.kapakAciklama}</figcaption>}
       </figure>
       <div class="prose" set:html={yazi.govde} />
-      <Paylas baslik={yazi.baslik} />
+      <Paylas belge={yazi} baslik={`${{ yazi: 'Bu yazıyı', haber: 'Bu haberi', duyuru: 'Bu duyuruyu' }[tur]} görseliyle paylaşın`} />
       <div class="disclaimer">
         <p>
           Bu yazı genel bilgilendirme amacıyla hazırlanmıştır; tanı veya tedavi önerisi niteliği taşımaz. Şikâyetleriniz
@@ -74,4 +77,5 @@ const veri = {
       </section>
     )
   }
+  <PaylasPenceresi />
 </Base>

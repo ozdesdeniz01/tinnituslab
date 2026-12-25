@@ -1,11 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Paylas from '../../components/Paylas.astro';
+import PaylasDugme from '../../components/PaylasDugme.astro';
+import PaylasPenceresi from '../../components/PaylasPenceresi.astro';
 import Yorumlar from '../../components/Yorumlar.astro';
 import { belge, belgeler } from '../../lib/veri.js';
 import { yorumIsle } from '../../lib/gonder.js';
 import { tarih, isoTarih } from '../../lib/metin.js';
-import { paylasimGorseli } from '../../lib/site.js';
+import { gorselAdresi } from '../../lib/paylasim.js';
 
 const site = Astro.locals.site;
 const yazi = await belge('bilgi', Astro.params.slug);
@@ -29,12 +31,13 @@ const veri = {
 };
 ---
 
-<Base baslik={yazi.baslik} aciklama={yazi.ozet || undefined} yapisalVeri={veri} gorsel={paylasimGorseli(yazi.slug)} tur="article">
+<Base baslik={yazi.baslik} aciklama={yazi.ozet || undefined} yapisalVeri={veri} gorsel={gorselAdresi(yazi, site)} tur="article">
   <div class="page-head">
     <div class="wrap">
       <p class="meta" style="font-size:1rem;margin-bottom:.6rem"><a href="/bilgi-merkezi/">Bilgi Merkezi</a></p>
       <h1>{yazi.baslik}</h1>
       {yazi.ozet && <p>{yazi.ozet}</p>}
+      <PaylasDugme belge={yazi} />
     </div>
   </div>
   <section class="section">
@@ -49,7 +52,7 @@ const veri = {
             </div>
           )
         }
-        <Paylas baslik={yazi.baslik} />
+        <Paylas belge={yazi} />
         <div class="disclaimer">
           {tarih(yazi.ek.guncelleme) && <p style="margin-bottom:.5rem">Son güncelleme: {tarih(yazi.ek.guncelleme)}</p>}
           {yazi.ek.denetlendi && site.uzman.ad && <p style="margin-bottom:.5rem">İçerik denetimi: {site.uzman.ad}</p>}
@@ -68,4 +71,5 @@ const veri = {
       </aside>
     </div>
   </section>
+  <PaylasPenceresi />
 </Base>

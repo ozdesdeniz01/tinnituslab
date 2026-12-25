@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import PaylasDugme from '../components/PaylasDugme.astro';
+import PaylasPenceresi from '../components/PaylasPenceresi.astro';
 import { belgeler } from '../lib/veri.js';
 import { youtubeKimlik } from '../lib/metin.js';
 
@@ -24,7 +26,7 @@ const gruplar = konular.map((k) => ({ ad: k, liste: videolar.filter((v) => (konu
             {gruplar.length > 1 && <div class="section-head" style="margin-bottom:1.5rem"><h2>{g.ad}</h2></div>}
             <div class="kartlar">
               {g.liste.map((v) => (
-                <article class="kart video" data-video={v.kimlik}>
+                <article class="kart video" id={`v-${v.id}`} data-video={v.kimlik}>
                   <button type="button" class="kart-gorsel" aria-label={`Videoyu oynat: ${v.baslik}`}>
                     <img src={`https://i.ytimg.com/vi/${v.kimlik}/hqdefault.jpg`} alt="" loading="lazy" />
                     <span class="oynat" aria-hidden="true">
@@ -34,7 +36,7 @@ const gruplar = konular.map((k) => ({ ad: k, liste: videolar.filter((v) => (konu
                   <div class="kart-govde">
                     <h3>{v.baslik}</h3>
                     {v.ozet && <p>{v.ozet}</p>}
-                    <p class="kart-alt"><a href={`https://www.youtube.com/watch?v=${v.kimlik}`} rel="noopener" target="_blank">YouTube’da izleyin</a></p>
+                    <p class="kart-alt"><a href={`https://www.youtube.com/watch?v=${v.kimlik}`} rel="noopener" target="_blank">YouTube’da izleyin</a><PaylasDugme belge={v} sinif="duz" /></p>
                   </div>
                 </article>
               ))}
@@ -60,4 +62,5 @@ const gruplar = konular.map((k) => ({ ad: k, liste: videolar.filter((v) => (konu
       });
     });
   </script>
+  <PaylasPenceresi />
 </Base>
